@@ -16,7 +16,7 @@ Node.js 24, embedded PostgreSQL (PGlite).
 | Security | Signature, login, cross-site, injection, header and dependency checks | **No issues open**; fixed during testing (§5, §6) |
 | Classifier | Retrained from scratch (`python ml/train.py`) | **Reproducible**; complaint recall of the deployed policy raised from 21.6 % to 54.1 % (§4) |
 | User interface | End-to-end walkthrough in a browser, light/dark, phone width | All flows work (§6) |
-| Independent code review | 6 reviewers, each finding checked by 3 skeptics (§6a) | **26 confirmed defects, all fixed** with regression tests |
+| AI-assisted code review | 6 AI review agents, each finding re-checked by 3 more AI agents (§6a) | **26 confirmed defects, all fixed** with regression tests |
 
 ## 2. Automated tests
 
@@ -152,11 +152,12 @@ put a saved reply into the locked reply box. The key now does nothing in that ca
 from the API restarting on its own after a code change; the dashboard recovered at the next
 refresh. They aren't reproducible now, so the exact timing isn't proven.
 
-## 6a. Independent code review (before submission)
+## 6a. AI-assisted code review (before submission)
 
-Six reviewers each checked one area (server logic, dashboard, security, deployment, ML pipeline,
-documentation). Every reported defect was then given to **three independent skeptics** told to
-disprove it; only defects at least two of them confirmed were kept. 26 were confirmed (5 more were
+Six AI review agents each checked one area (server logic, dashboard, security, deployment, ML pipeline,
+documentation). Every reported defect was then given to **three further AI agents** told to
+disprove it; only defects at least two of them confirmed were kept, and each was verified by the
+developer before fixing. The reviewers were AI agents, not independent human experts. 26 were confirmed (5 more were
 refuted and dropped). All 26 are fixed, most with a regression test (`review-fixes.test.js`,
 `demo.test.js`, Python tests).
 

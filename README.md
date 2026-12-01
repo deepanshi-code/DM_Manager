@@ -12,7 +12,7 @@
 
 > **Live demo** (synthetic data, no login): https://dm-manager-pfwi.onrender.com (dashboard at `/app`). Code: https://github.com/deepanshi-code/DM_Manager.
 >
-> Testing and evaluation results (coverage, load test, security checks, independent code review, what's not yet evaluated): [docs/EVALUATION.md](docs/EVALUATION.md). In short: 90/90 server tests and 11/11 Python tests pass; coverage is 94.2% of lines (87.3% branches, 89.1% functions); the load test (5,498 webhook events) passes all 6 correctness checks, at 103–180 events/s across laptop runs (p95 latency 139 ms in the latest run, 227 ms in an earlier one); an independent pre-submission code review (6 reviewers, each finding checked by 3 skeptics) confirmed 26 defects, all fixed.
+> Testing and evaluation results (coverage, load test, security checks, AI-assisted code review, what's not yet evaluated): [docs/EVALUATION.md](docs/EVALUATION.md). In short: 90/90 server tests and 11/11 Python tests pass; coverage is 94.2% of lines (87.3% branches, 89.1% functions); the load test (5,498 webhook events) passes all 6 correctness checks, at 103–180 events/s across laptop runs (p95 latency 139 ms in the latest run, 227 ms in an earlier one); an AI-assisted pre-submission code review (6 AI review agents, each finding re-checked by 3 more) confirmed 26 defects, all fixed.
 >
 > Capstone: Phases 1–3 and the Phase 4 code are done. Going live still needs a Meta developer app and a test account: see [docs/INSTAGRAM_SETUP.md](docs/INSTAGRAM_SETUP.md). For presenting, see [docs/DEMO.md](docs/DEMO.md).
 
@@ -240,5 +240,5 @@ What the code does now (setup steps are in [docs/INSTAGRAM_SETUP.md](docs/INSTAG
 | 2b | Retrain and evaluate on real anonymised messages; try multilingual sentence embeddings (small transformer) |
 | 3 ✅ | Saved replies suggested by message type (usage and edits tracked), overdue/urgent alerts, demo reset |
 | 4 ✅ code | Instagram send API, echo handling, username lookup, agent login. Tested with fakes, not yet against Meta |
-| Review ✅ | Hosted demo on Render (free web service + free PostgreSQL); independent pre-submission code review: 26 confirmed defects fixed, including the complaint-priority policy bug |
+| Review ✅ | Hosted demo on Render (free web service + free PostgreSQL); AI-assisted pre-submission code review: 26 confirmed defects fixed, including the complaint-priority policy bug |
 | 4b | Meta developer app + test account (live demo), App Review, pilot with one business, before/after measurement |
