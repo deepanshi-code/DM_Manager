@@ -194,7 +194,7 @@ npm audit
 | **No real Instagram test yet** | The Meta API is tested against fakes that follow its documented format, not against Meta itself | Follow `docs/INSTAGRAM_SETUP.md` with a test account; record the result |
 | **No real-message accuracy** | Synthetic data is cleaner than real DMs | Collect consented, anonymised messages (`ml/anonymize.py`), label them with two people (`ml/agreement.py`), run `train.py --real` |
 | **No pilot with a shop** | The real question is whether customers get answered faster | One week before / one week after with one seller: median reply time, % on time, customers never answered, saved-reply use (all in the report CSV) |
-| **No usability study** | Speed for real agents isn't measured | 3–5 people do fixed tasks; time them and use the SUS questionnaire |
+| **No usability study** | Speed for real agents isn't measured | 3–5 people do fixed tasks; time them and use the SUS questionnaire. A ready kit (script, tasks, SUS form, scorer) is in [docs/usability](usability/README.md) |
 | **No formal accessibility audit** | Keyboard use and labels were checked by hand, not against WCAG | Run an automated checker and a screen-reader pass |
 | **No automated UI tests** | The interface was tested by hand | Add Playwright tests for the main flows |
 | **One server process** | Login throttling and "also viewing" live in memory | Move them to the database or Redis before running several servers |
