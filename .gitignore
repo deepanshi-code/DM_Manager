@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 ml/data/real/*
 !ml/data/real/README.md
+.e2e-data/
+playwright-report/
+test-results/

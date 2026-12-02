@@ -13,12 +13,17 @@
     "test": "npm test -w server",
     "test:ml": "python -m unittest discover -s ml/tests",
     "agent": "npm run agent -w server --",
+    "erase": "npm run erase -w server --",
     "demo:reset": "npm run demo:reset -w server",
     "loadtest": "npm run loadtest -w server --",
     "build": "npm run build -w client",
-    "start": "npm start -w server"
+    "start": "npm start -w server",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }
