@@ -34,4 +34,6 @@ export const config = {
   // Serve the built dashboard (client/dist) from this server, so one service runs everything.
   serveClient: (process.env.SERVE_CLIENT || '').toLowerCase() === 'true',
   databaseUrl: process.env.DATABASE_URL || '',
+  // Privacy: blank the text of RESOLVED chats with no activity for this many days. 0 = keep forever.
+  retentionDays: num(process.env.RETENTION_DAYS, 0),
 };

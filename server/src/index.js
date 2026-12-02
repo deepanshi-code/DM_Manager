@@ -7,7 +7,12 @@ import { modelInfo } from './classifier/index.js';
 import { listAgents } from './auth.js';
 import { seedSavedReplies } from './services/savedReplies.js';
 import { refreshDemoIfStale } from './demo.js';
+import { startRetentionJob } from './services/privacy.js';
 
+if (!Number.isFinite(config.retentionDays) || config.retentionDays < 0) {
+  console.error('[config] RETENTION_DAYS must be a number of days, 0 or more (0 = off). Not starting.');
+  process.exit(1);
+}
 const db = await initDb();
 if (config.sender === 'instagram') {
   // With real customers, unsigned webhooks would let anyone inject fake messages.
@@ -54,6 +59,8 @@ console.log(clf.available
   : `[classifier] keyword rules only (${clf.error})`);
 
 startScheduler();
+// Privacy: hourly redaction of old resolved chats when RETENTION_DAYS > 0 (off by default).
+startRetentionJob(config.retentionDays);
 // Express 5 calls this callback with an error if the port can't be bound (e.g. already in use).
 createApp().listen(config.port, (err) => {
   if (err) {
@@ -61,5 +68,6 @@ createApp().listen(config.port, (err) => {
     process.exit(1);
   }
   console.log(`DM Manager API on http://localhost:${config.port}  (db: ${db.kind}, sender: ${config.sender})`);
-  console.log(`SLA: ${config.slaSeconds}s, reply window: ${config.replyWindowHours}h, login: ${config.auth ? 'on' : 'OFF (demo mode)'}`);
+  console.log(`SLA: ${config.slaSeconds}s, reply window: ${config.replyWindowHours}h, login: ${config.auth ? 'on' : 'OFF (demo mode)'}, `
+    + `retention: ${config.retentionDays > 0 ? `${config.retentionDays} days` : 'off'}`);
 });

@@ -30,6 +30,7 @@ const ACTIVITY = {
   opened: (e) => `${e.actor} opened the chat`,
   reply_sent: (e) => `${e.actor} replied`,
   reply_in_instagram_app: () => 'Replied from the Instagram app',
+  retention_redacted: () => 'Old message text removed (retention policy)',
   manual: (e) => `${e.actor} marked it ${STATUS_LABEL[e.to_status]?.toLowerCase() ?? e.to_status}`,
   reminder_set: (e) => `${e.actor} set a follow-up reminder`,
   reminder_cleared: (e) => `${e.actor} cleared the reminder`,

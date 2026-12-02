@@ -142,3 +142,8 @@ CREATE TABLE IF NOT EXISTS app_meta (
   value       TEXT NOT NULL,
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ---------- Privacy: retention ----------
+-- Set when the retention job (RETENTION_DAYS) blanked this message's text. Timings, direction,
+-- sender and labels are kept so reply-time metrics still work; see services/privacy.js.
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS redacted_at TIMESTAMPTZ;

@@ -482,7 +482,7 @@ export async function correctIntent(messageId, intent, agent) {
 export async function backfillIntents() {
   const db = getDb();
   const { rows } = await db.query(
-    `SELECT id, conversation_id, body FROM messages WHERE direction = 'INBOUND' AND intent IS NULL LIMIT 5000`,
+    `SELECT id, conversation_id, body FROM messages WHERE direction = 'INBOUND' AND intent IS NULL AND redacted_at IS NULL LIMIT 5000`,
   );
   const touched = new Set();
   for (const m of rows) {
@@ -509,14 +509,15 @@ export const csvCell = (v) => {
 /**
  * Customer messages with predicted and corrected labels, as CSV. Corrected rows are
  * real labelled data for retraining (ml/train.py). Contains customer text: anonymise
- * names, phone numbers and order IDs before it leaves the business.
+ * names, phone numbers and order IDs before it leaves the business. Messages blanked by the
+ * retention job are left out (their placeholder text would be useless training data).
  */
 export async function exportLabelsCsv({ correctedOnly = false } = {}) {
   const { rows } = await getDb().query(
     `SELECT m.id, m.body AS text, m.intent AS predicted, m.intent_confidence AS confidence,
             m.intent_source AS source, m.intent_corrected AS corrected, m.sent_at
        FROM messages m
-      WHERE m.direction = 'INBOUND' AND ($1::boolean IS NOT TRUE OR m.intent_corrected IS NOT NULL)
+      WHERE m.direction = 'INBOUND' AND m.redacted_at IS NULL AND ($1::boolean IS NOT TRUE OR m.intent_corrected IS NOT NULL)
       ORDER BY m.id`,
     [correctedOnly],
   );
