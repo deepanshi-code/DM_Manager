@@ -9,6 +9,8 @@ Steps
                           cross-validation on TRAIN only (groups = template), scored by macro-F1.
   3. Threshold          : choose the "unclassified" confidence cut-off from cross-validated
                           predictions on TRAIN (never from the test set: that would be leakage).
+  3b. Complaint cut-off : choose tau_c (flag complaint when P(complaint) >= tau_c) on the same
+                          cross-validated TRAIN predictions, by minimising a stated error cost.
   4. Test evaluation    : report everything once on the held-out test templates.
   5. Export            : model.json for the Node server + parity samples for the JS test.
 """
@@ -38,6 +40,22 @@ REPORTS = ROOT / "reports"
 UNCLASSIFIED = "unclassified"
 TARGET_PRECISION = 0.90  # when the model is confident, it should be right at least this often
 
+# Cost-aware complaint rule. A missed complaint loses URGENT priority (an angry customer waits);
+# a false alarm costs an agent a few seconds to see it is not a complaint. We state the ratio as
+# 5:1 (a product assumption, not measured) and pick tau_c to minimise
+#     cost = MISSED_COMPLAINT_COST * (complaints missed) + 1 * (non-complaints flagged as complaint)
+# on grouped-CV TRAIN probabilities of the MODEL ALONE (flag complaint iff P(complaint) >= tau_c).
+# Ties go to the HIGHER tau_c (fewer false alarms for the same cost). The test set is never used.
+#
+# Why the model alone, not the full policy: the keyword rules were written after seeing the
+# training templates, so in CV they already catch most training complaints and the tau_c step only
+# gets to act on a few leftovers; simulated that way (first attempt, still shown in the report as a
+# check) the cost is minimised by switching the step off. But tau_c exists for exactly the case where the rules fail
+# (new phrasings, as in the test set and real DMs), so its value must be measured on the model's
+# own ability to separate complaints, which grouped CV estimates without the rule bias.
+MISSED_COMPLAINT_COST = 5.0
+COMPLAINT_THRESHOLD_GRID = [round(0.05 + 0.01 * i, 2) for i in range(46)]  # 0.05 .. 0.50
+
 
 def load(path: Path) -> list[dict]:
     with open(path, encoding="utf-8") as f:
@@ -65,14 +83,24 @@ def keyword_predict(rules, text: str) -> str:
     return UNCLASSIFIED
 
 
-def policy_decide(proba_row, classes, threshold, rule_intent):
+def policy_decide(proba_row, classes, threshold, rule_intent, complaint_threshold=None):
     """Mirror of classify() in server/src/classifier/index.js. Returns (intent, source, low_confidence).
 
-    A matching complaint keyword always wins: a missed complaint is the costliest error (it loses
-    URGENT priority), and a low-confidence model must not override clear words like "damaged"."""
+    1. A matching complaint keyword always wins: a missed complaint is the costliest error (it loses
+       URGENT priority), and a low-confidence model must not override clear words like "damaged".
+    2. Cost-aware complaint rule: if P(complaint) >= complaint_threshold (tau_c), answer complaint even
+       when another class is more probable. Flagged low_confidence when P(complaint) is below the
+       general threshold, so the dashboard shows it as "unsure". None disables this step.
+    3. The model, if its top probability >= threshold.
+    4. The keyword rule, if one matches.
+    5. The model's best guess, flagged low_confidence."""
     i = int(np.argmax(proba_row))
     if rule_intent == "complaint":
         return "complaint", "rules", False
+    if complaint_threshold is not None:
+        p_c = float(proba_row[list(classes).index("complaint")])
+        if p_c >= complaint_threshold:
+            return "complaint", "model", p_c < threshold
     if proba_row[i] >= threshold:
         return classes[i], "model", False
     if rule_intent != UNCLASSIFIED:
@@ -92,6 +120,14 @@ def apply_threshold(proba: np.ndarray, classes: np.ndarray, threshold: float) ->
     best = proba.argmax(axis=1)
     conf = proba.max(axis=1)
     return [classes[i] if c >= threshold else UNCLASSIFIED for i, c in zip(best, conf)]
+
+
+def complaint_counts(y_true, y_pred):
+    """(missed complaints, false complaint alarms, complaints caught, true complaints)."""
+    missed = sum(t == "complaint" and p != "complaint" for t, p in zip(y_true, y_pred))
+    false_alarms = sum(t != "complaint" and p == "complaint" for t, p in zip(y_true, y_pred))
+    caught = sum(t == p == "complaint" for t, p in zip(y_true, y_pred))
+    return missed, false_alarms, caught, sum(t == "complaint" for t in y_true)
 
 
 def coverage_and_precision(y_true, y_pred):
@@ -177,6 +213,41 @@ def main():
     meeting = [row for row in threshold_table if row["precision"] >= TARGET_PRECISION]
     threshold = meeting[0]["threshold"] if meeting else 0.5
 
+    # 3b. complaint cut-off tau_c, from the same cross-validated TRAIN probabilities, minimising the
+    # stated cost for the MODEL ALONE (see MISSED_COMPLAINT_COST for why the rules are left out).
+    train_rules = [keyword_predict(rules, t) for t in X_train]
+    y_train_list = list(y_train)
+    p_complaint_cv = cv_proba[:, list(classes).index("complaint")]
+    rule_complaints_cv = sum(t == r == "complaint" for t, r in zip(y_train_list, train_rules))
+
+    def cv_model_row(tau_c):
+        pred = ["complaint" if p >= tau_c else "other" for p in p_complaint_cv]
+        missed, false_alarms, caught, total = complaint_counts(y_train_list, pred)
+        return {"tau_c": tau_c, "missed": missed, "false_alarms": false_alarms,
+                "cost": MISSED_COMPLAINT_COST * missed + false_alarms,
+                "recall": caught / max(1, total), "precision": caught / max(1, caught + false_alarms)}
+
+    model_tau_table = [cv_model_row(t) for t in COMPLAINT_THRESHOLD_GRID]
+    best_cost = min(r["cost"] for r in model_tau_table)
+    complaint_threshold = max(r["tau_c"] for r in model_tau_table if r["cost"] == best_cost)
+
+    # Check (not used for selection): the same cost for the whole server policy, keyword rules
+    # included, on the CV predictions. Biased towards "off" because the rules fit the train templates.
+    def cv_policy_row(tau_c):
+        pred = [policy_decide(row, classes, threshold, r, tau_c)[0] for row, r in zip(cv_proba, train_rules)]
+        missed, false_alarms, caught, total = complaint_counts(y_train_list, pred)
+        return {
+            "tau_c": tau_c, "missed": missed, "false_alarms": false_alarms,
+            "cost": MISSED_COMPLAINT_COST * missed + false_alarms,
+            "recall": caught / max(1, total),
+            "precision": caught / max(1, caught + false_alarms),
+            "accuracy": accuracy_score(y_train_list, pred),
+            "macro_f1": f1_score(y_train_list, pred, labels=labels, average="macro", zero_division=0),
+        }
+
+    tau_off = cv_policy_row(None)
+    tau_table = [cv_policy_row(t) for t in COMPLAINT_THRESHOLD_GRID]
+
     # 4. test evaluation (done once)
     model = search.best_estimator_
     proba = model.predict_proba(X_test)
@@ -191,7 +262,14 @@ def main():
         policy_decide(row, model_classes, threshold, keyword_predict(rules, text))[0]
         for row, text in zip(proba, X_test)
     ]
-    policy = summarise("Server policy: complaint keyword -> model if confident -> rules -> model guess", y_test, policy_pred, labels)
+    policy = summarise("Server policy before tau_c: complaint keyword -> model if confident -> rules -> model guess",
+                       y_test, policy_pred, labels)
+    policy_c_pred = [
+        policy_decide(row, model_classes, threshold, keyword_predict(rules, text), complaint_threshold)[0]
+        for row, text in zip(proba, X_test)
+    ]
+    policy_c = summarise(f"**Server policy (current): complaint keyword -> P(complaint) >= {complaint_threshold} "
+                         "-> model if confident -> rules -> model guess**", y_test, policy_c_pred, labels)
 
     # For transparency, also test the feature sets that were NOT selected.
     other_rows = []
@@ -216,7 +294,8 @@ def main():
             summarise("Keyword rules (real)", yr, [keyword_predict(rules, t) for t in Xr], labels),
             summarise(f"TF-IDF + LogReg, threshold {threshold} (real)", yr, apply_threshold(pr, model_classes, threshold), labels),
             summarise("Server policy (real)", yr,
-                      [policy_decide(row, model_classes, threshold, keyword_predict(rules, t))[0] for row, t in zip(pr, Xr)],
+                      [policy_decide(row, model_classes, threshold, keyword_predict(rules, t), complaint_threshold)[0]
+                       for row, t in zip(pr, Xr)],
                       labels),
         ]
 
@@ -233,6 +312,10 @@ def main():
         "analyzer": best_analyzer,
         "hyperparameters": {"C": best_c, "sublinear_tf": True, "min_df": 2, "class_weight": "balanced"},
         "threshold": threshold,
+        # Flag complaint when P(complaint) >= this, even if another class is more probable.
+        # null = step disabled. Chosen on grouped-CV TRAIN predictions (see the report).
+        "complaint_threshold": complaint_threshold,
+        "complaint_cost_ratio": MISSED_COMPLAINT_COST,
         "classes": list(clf.classes_),
         "features": [f for f, _ in vocab],
         "idf": [round(float(x), 6) for x in vec.idf_],
@@ -243,17 +326,66 @@ def main():
     (SERVER_CLASSIFIER / "model.json").write_text(json.dumps(export, separators=(",", ":")), encoding="utf-8")
 
     # Parity samples: the JS test must reproduce these probabilities.
-    parity_texts = X_test[:60] + ["", "😍😍", "PRICE???", "hiiiii", "order 12345 kab aayega bhai",
-                                  "सर ??", "भाई??", "éxl", "ping\n", "size xl\n", "kurta का price?", "hello\nprice?"]
+    # Also include messages (test first, then train) where the tau_c complaint step changes the
+    # decision, so the JS test exercises that branch. Parity only checks Node == Python, so using
+    # training texts here is fine.
+    def tau_c_fires(row, text):
+        r = keyword_predict(rules, text)
+        return (policy_decide(row, model_classes, threshold, r, complaint_threshold)
+                != policy_decide(row, model_classes, threshold, r, None))
+
+    tau_c_texts = []
+    for pool in (X_test, X_train):
+        for row, text in zip(model.predict_proba(pool), pool):
+            if len(tau_c_texts) < 15 and text not in tau_c_texts and tau_c_fires(row, text):
+                tau_c_texts.append(text)
+    parity_texts = X_test[:60] + tau_c_texts + [
+        "", "😍😍", "PRICE???", "hiiiii", "order 12345 kab aayega bhai",
+        "सर ??", "भाई??", "éxl", "ping\n", "size xl\n", "kurta का price?", "hello\nprice?"]
     parity_proba = model.predict_proba(parity_texts)
-    parity = [{"text": t, "proba": [round(float(p), 6) for p in row]} for t, row in zip(parity_texts, parity_proba)]
+    # Each sample also carries Python's full policy decision, so the JS test checks classify() end to
+    # end (complaint keyword, tau_c step, threshold, rules), not only the probabilities.
+    parity = []
+    for t, row in zip(parity_texts, parity_proba):
+        intent, source, low = policy_decide(row, model_classes, threshold, keyword_predict(rules, t), complaint_threshold)
+        parity.append({"text": t, "proba": [round(float(p), 6) for p in row],
+                       "policy": {"intent": intent, "source": source, "lowConfidence": bool(low)}})
+    # Real messages may never reach every branch (e.g. the tau_c step), so also export policy cases on
+    # constructed probability vectors: hand-made edge cases around both thresholds + seeded random ones.
+    k_c = list(model_classes).index("complaint")
+    n_cls = len(model_classes)
+    other = (k_c + 1) % n_cls
+    tau = complaint_threshold if complaint_threshold is not None else 0.2
+
+    def make_row(p_c, p_other):
+        rest = (1.0 - p_c - p_other) / (n_cls - 2)
+        row = np.full(n_cls, rest)
+        row[k_c], row[other] = p_c, p_other
+        return row
+
+    edge = [(tau + 0.05, 0.6), (tau, 0.6), (tau + 0.01, tau + 0.05), (tau - 0.02, 0.6), (tau - 0.02, 0.2),
+            (threshold + 0.05, threshold + 0.1), (0.05, 0.2), (0.05, 0.6)]
+    rule_options = [UNCLASSIFIED, "complaint", "price", "size"]
+    policy_cases = [(make_row(pc, po), r) for pc, po in edge for r in rule_options]
+    rng = np.random.default_rng(0)
+    for _ in range(40):
+        policy_cases.append((rng.dirichlet(np.full(n_cls, 0.5)), str(rng.choice(rule_options))))
+    policy_fixture = []
+    for row, r in policy_cases:
+        row = np.round(row, 6)
+        intent, source, low = policy_decide(row, model_classes, threshold, r, complaint_threshold)
+        policy_fixture.append({"proba": [float(x) for x in row], "rule": None if r == UNCLASSIFIED else r,
+                               "expected": {"intent": intent, "source": source, "lowConfidence": bool(low)}})
+
     (ROOT.parent / "server" / "test" / "fixtures").mkdir(exist_ok=True)
     (ROOT.parent / "server" / "test" / "fixtures" / "classifier_parity.json").write_text(
-        json.dumps({"classes": list(clf.classes_), "samples": parity}, ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps({"classes": list(clf.classes_), "threshold": threshold, "complaint_threshold": complaint_threshold,
+                    "samples": parity, "policy_cases": policy_fixture}, ensure_ascii=False, indent=1),
+        encoding="utf-8")
 
     # Report
     REPORTS.mkdir(exist_ok=True)
-    rows = [baseline] + other_rows + [ml_raw, ml_thr, policy] + (real_results or [])
+    rows = [baseline] + other_rows + [ml_raw, ml_thr, policy, policy_c] + (real_results or [])
     md = [
         "# Phase 2: intent classifier evaluation",
         "",
@@ -300,6 +432,132 @@ def main():
         "",
         f"Rule: lowest threshold whose precision ≥ {fmt_pct(TARGET_PRECISION)}.",
         "",
+        "## Complaint cut-off τ_c (chosen on cross-validated TRAIN predictions)",
+        "",
+        "New policy step (after the complaint keyword, before \"model if confident\"): if "
+        "P(complaint) ≥ τ_c, label the message `complaint` (so it gets URGENT priority) even when another "
+        "class is more probable. If P(complaint) is also below the general threshold the label is marked "
+        "low-confidence, so the dashboard shows it as unsure.",
+        "",
+        f"Rule: minimise cost = {MISSED_COMPLAINT_COST:g} × (complaints missed) + 1 × (non-complaints flagged "
+        f"as complaint), i.e. missing a complaint is assumed to cost {MISSED_COMPLAINT_COST:g}× a false alarm "
+        "(a product assumption, not a measured number), for the **model alone** (flag iff P(complaint) ≥ τ_c) "
+        "on the grouped 5-fold CV probabilities of the TRAIN set; ties go to the higher τ_c. "
+        "The test set was not used. Grid: 0.05 to 0.50 in steps of 0.01 (selected rows shown).",
+        "",
+        f"CV train set: {sum(t == 'complaint' for t in y_train_list)} complaints out of {len(y_train_list)} rows.",
+        "",
+        "### Selection: model alone (CV, train)",
+        "",
+        "| τ_c | Complaints missed | False alarms | Cost | Complaint recall | Complaint precision |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in model_tau_table:
+        if round(r["tau_c"] * 100) % 5 and r["tau_c"] != complaint_threshold:
+            continue
+        mark = " ← chosen" if r["tau_c"] == complaint_threshold else ""
+        md.append(f"| {r['tau_c']:.2f}{mark} | {r['missed']} | {r['false_alarms']} | {r['cost']:g} | "
+                  f"{fmt_pct(r['recall'])} | {fmt_pct(r['precision'])} |")
+    md += [
+        "",
+        "### Check, not used for selection: whole server policy, keyword rules included (CV, train)",
+        "",
+        "This was the first selection procedure tried. Simulated this way the cost is lowest with the step "
+        f"switched off, because the keyword rules alone already match {rule_complaints_cv} of the "
+        f"{sum(t == 'complaint' for t in y_train_list)} training complaints: the rules were written after "
+        "seeing the training templates, so on train they look far better than on unseen phrasings (on the "
+        "test set the rules recall about half of the complaints). τ_c is meant for messages the rules miss, so "
+        "the leaked rules make this simulation biased towards \"off\". The procedure was switched to the "
+        "model-only one above for that reason, before any test-set result with a non-off τ_c had been computed.",
+        "",
+        "| τ_c | Complaints missed | False alarms | Cost | Complaint recall | Complaint precision | Accuracy | Macro-F1 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    shown = [tau_off] + [r for r in tau_table
+                         if round(r["tau_c"] * 100) % 5 == 0 or r["tau_c"] == complaint_threshold]
+    for r in shown:
+        name = "off" if r["tau_c"] is None else f"{r['tau_c']:.2f}"
+        mark = " ← chosen" if r["tau_c"] == complaint_threshold else ""
+        md.append(f"| {name}{mark} | {r['missed']} | {r['false_alarms']} | {r['cost']:g} | {fmt_pct(r['recall'])} | "
+                  f"{fmt_pct(r['precision'])} | {fmt_pct(r['accuracy'])} | {fmt_pct(r['macro_f1'])} |")
+    test_before = complaint_counts(y_test, policy_pred)
+    test_after = complaint_counts(y_test, policy_c_pred)
+    p_c_test = proba[:, list(model_classes).index("complaint")]
+    tau_eff = complaint_threshold if complaint_threshold is not None else 1.01
+    test_model_alone = complaint_counts(y_test, ["complaint" if p >= tau_eff else "other" for p in p_c_test])
+    test_overlap = sum(y == "complaint" and p >= tau_eff and keyword_predict(rules, x) == "complaint"
+                       for y, p, x in zip(y_test, p_c_test, X_test))
+    missed_p = [p for y, p, pr in zip(y_test, p_c_test, policy_c_pred) if y == "complaint" and pr != "complaint"]
+    missed_pc = (min(missed_p), max(missed_p)) if missed_p else (float("nan"), float("nan"))
+    md += [
+        "",
+        f"**Chosen τ_c = {complaint_threshold}.**",
+        "",
+        "## Server policy before / after τ_c (test, reported once)",
+        "",
+        "| | Before (no τ_c) | After (τ_c = " + str(complaint_threshold) + ") |",
+        "|---|---|---|",
+        f"| Accuracy | {fmt_pct(policy['accuracy'])} | {fmt_pct(policy_c['accuracy'])} |",
+        f"| Macro-F1 | {fmt_pct(policy['macro_f1'])} | {fmt_pct(policy_c['macro_f1'])} |",
+        f"| Complaint precision | {fmt_pct(policy['report']['complaint']['precision'])} | "
+        f"{fmt_pct(policy_c['report']['complaint']['precision'])} |",
+        f"| Complaint recall | {fmt_pct(policy['report']['complaint']['recall'])} | "
+        f"{fmt_pct(policy_c['report']['complaint']['recall'])} |",
+        f"| Complaints missed (of {test_before[3]}) | {test_before[0]} | {test_after[0]} |",
+        f"| Non-complaints flagged as complaint (of {len(y_test) - test_before[3]}) | {test_before[1]} | {test_after[1]} |",
+        f"| Cost ({MISSED_COMPLAINT_COST:g} × missed + false alarms) | {MISSED_COMPLAINT_COST * test_before[0] + test_before[1]:g} | "
+        f"{MISSED_COMPLAINT_COST * test_after[0] + test_after[1]:g} |",
+        "",
+        "Per-class precision / recall of the server policy (test):",
+        "",
+        "| Intent | Precision before | Recall before | Precision after | Recall after | Support |",
+        "|---|---|---|---|---|---|",
+    ]
+    for label in labels:
+        b, a = policy["report"][label], policy_c["report"][label]
+        md.append(f"| {label} | {fmt_pct(b['precision'])} | {fmt_pct(b['recall'])} | {fmt_pct(a['precision'])} | "
+                  f"{fmt_pct(a['recall'])} | {int(b['support'])} |")
+    flagged = sorted(
+        [(float(proba[i][list(model_classes).index("complaint")]), X_test[i], y_test[i])
+         for i in range(len(X_test)) if policy_c_pred[i] == "complaint" and policy_pred[i] != "complaint"],
+        reverse=True,
+    )
+    md += [
+        "",
+        f"Messages the τ_c step newly labels `complaint` (test, {len(flagged)} rows, top 25 by P(complaint)):",
+        "",
+        "| P(complaint) | Message | True |",
+        "|---|---|---|",
+        *[f"| {p:.2f} | {text.replace('|', '/')} | {true} |" for p, text, true in flagged[:25]],
+        "",
+        "Interpretation (test, computed, not used for selection): the τ_c step on its own (model alone, "
+        f"flag iff P(complaint) ≥ {complaint_threshold}) catches {test_model_alone[2]} of {test_model_alone[3]} "
+        f"test complaints with {test_model_alone[1]} false alarms; {test_overlap} of those complaints already "
+        f"match a complaint keyword, so in the full policy the step changes {len(flagged)} test decisions. "
+        + ("The overlap is expected: the selected model uses keyword-rule hits as features "
+           f"(`{best_analyzer}`), so its P(complaint) is partly driven by the same leaked rules, and the "
+           "\"model alone\" CV selection above is not fully rule-free either. "
+           if best_analyzer != "ngram" else "") +
+        f"The {test_after[0]} complaints still missed have P(complaint) between {missed_pc[0]:.2f} and "
+        f"{missed_pc[1]:.2f} (a uniform guess over {len(labels)} classes is {1 / len(labels):.2f}): the model has "
+        "no signal for these phrasings, and no τ_c could reach them without flagging a large share of all "
+        "messages (see the CV rows for τ_c ≤ 0.10). The step is a safety net for phrasings the rules miss but the "
+        "model half-recognises; this test set happens to contain none.",
+        "",
+        "Complaints the policy still misses (test), by P(complaint). Failure analysis only: nothing here "
+        "was used to choose τ_c.",
+        "",
+        "| P(complaint) | Message | Predicted |",
+        "|---|---|---|",
+        *[f"| {p:.2f} | {text.replace('|', '/')} | {pred} |" for p, text, pred in sorted(
+            [(float(proba[i][list(model_classes).index("complaint")]), X_test[i], policy_c_pred[i])
+             for i in range(len(X_test)) if y_test[i] == "complaint" and policy_c_pred[i] != "complaint"],
+            reverse=True)],
+        "",
+        "Caveats: these are synthetic, template-grouped test rows, not real-world accuracy. Complaint "
+        "numbers still depend on the leaked keyword rules (step 1 of the policy). The 5:1 cost ratio is an "
+        "assumption; with real labelled DMs, re-estimate it and re-run this selection.",
+        "",
         "## Per-class results: model with threshold (test)",
         "",
         "| Intent | Precision | Recall | F1 | Support |",
@@ -321,7 +579,8 @@ def main():
     for r in rows:
         print(f"{r['name']:<42} acc {fmt_pct(r['accuracy']):>6}  macroF1 {fmt_pct(r['macro_f1']):>6}  "
               f"coverage {fmt_pct(r['coverage']):>6}  complaint-recall {fmt_pct(r['complaint_recall']):>6}")
-    print(f"best C={best_c}, threshold={threshold}, features={len(vocab)}")
+    print(f"best C={best_c}, threshold={threshold}, complaint_threshold={complaint_threshold}, features={len(vocab)}")
+    print(f"test complaints (missed, false alarms, caught, total): before {test_before} after {test_after}")
     print(f"wrote {SERVER_CLASSIFIER / 'model.json'} and {REPORTS / 'phase2_evaluation.md'}")
 
 

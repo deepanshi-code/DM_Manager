@@ -12,6 +12,8 @@
   "size",
   "spam"
  ],
+ "threshold": 0.3,
+ "complaint_threshold": 0.2,
  "samples": [
   {
    "text": "I'M AN INFLUENCER FROM PUNE, DM FOR COLLAB PLZ",
@@ -27,7 +29,12 @@
     0.089791,
     0.087605,
     0.09176
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "barter collab possible 🙏",
@@ -43,7 +50,12 @@
     0.025192,
     0.027033,
     0.028423
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Delivery charges for Chandigarh?",
@@ -59,7 +71,12 @@
     0.055581,
     0.043372,
     0.032588
-   ]
+   ],
+   "policy": {
+    "intent": "cod_shipping",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "free iphone giveaway click link 😍",
@@ -75,7 +92,12 @@
     0.047172,
     0.052839,
     0.46532
-   ]
+   ],
+   "policy": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "i'm an influencer from chandigarh, dm for collab 🙏",
@@ -91,7 +113,12 @@
     0.086004,
     0.090098,
     0.093002
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "will XXL fit a 32 waist?",
@@ -107,7 +134,12 @@
     0.056589,
     0.50872,
     0.07024
-   ]
+   ],
+   "policy": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hey is the denim jacket available in XL",
@@ -123,7 +155,12 @@
     0.070039,
     0.169911,
     0.042008
-   ]
+   ],
+   "policy": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hii i'm an influencer from Pune, dm for collab",
@@ -139,7 +176,12 @@
     0.081203,
     0.084253,
     0.093056
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "wnat to exchange dupatta for m",
@@ -155,7 +197,12 @@
     0.538362,
     0.092736,
     0.052048
-   ]
+   ],
+   "policy": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "item missing from my parcel bhai",
@@ -171,7 +218,12 @@
     0.034214,
     0.037537,
     0.039966
-   ]
+   ],
+   "policy": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Free iphone giveaway click likn",
@@ -187,7 +239,12 @@
     0.046495,
     0.051966,
     0.461383
-   ]
+   ],
+   "policy": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Is the pink anarkali sold out",
@@ -203,7 +260,12 @@
     0.054214,
     0.062294,
     0.043278
-   ]
+   ],
+   "policy": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "PACKAGING WAS OPENED WHEN IT ARRIVED ASAP 🥺",
@@ -219,7 +281,12 @@
     0.057576,
     0.07947,
     0.067051
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "do you have this in beige",
@@ -235,7 +302,12 @@
     0.061546,
     0.164181,
     0.103351
-   ]
+   ],
+   "policy": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "size doesn't fit, can i exchange",
@@ -251,7 +323,12 @@
     0.248456,
     0.36873,
     0.033684
-   ]
+   ],
+   "policy": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "MAM COST OF THIS CO-ORD SET ASAP",
@@ -267,7 +344,12 @@
     0.033659,
     0.040104,
     0.052401
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "HI PAID 3 DAYS AGO, NO CONFIRMATION YET!!",
@@ -283,7 +365,12 @@
     0.108437,
     0.065694,
     0.132135
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "any more pieces left of the lehenga?",
@@ -299,7 +386,12 @@
     0.096194,
     0.071022,
     0.056416
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "tracking link not working for order 97109",
@@ -315,7 +407,12 @@
     0.149221,
     0.032951,
     0.050377
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "paid 3 days ago, no confirmation yet!!",
@@ -331,7 +428,12 @@
     0.118115,
     0.074493,
     0.160847
-   ]
+   ],
+   "policy": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "i'm an influencer from Pune, dm for collab",
@@ -347,7 +449,12 @@
     0.086001,
     0.089767,
     0.093054
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hey affiliate program available bhai 🥺",
@@ -363,7 +470,12 @@
     0.028514,
     0.058631,
     0.033844
-   ]
+   ],
+   "policy": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hellooo ji 🥺",
@@ -379,7 +491,12 @@
     0.028694,
     0.031917,
     0.037657
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "want to exchange lehenga for l 🔥",
@@ -395,7 +512,12 @@
     0.620821,
     0.065529,
     0.040318
-   ]
+   ],
+   "policy": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "want to exchange co-ord set for xs",
@@ -411,7 +533,12 @@
     0.366381,
     0.154269,
     0.049019
-   ]
+   ],
+   "policy": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Trackign id bhejo",
@@ -427,7 +554,12 @@
     0.021281,
     0.016505,
     0.016675
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "DO YOU SHIP INTERNATIONALLY",
@@ -443,7 +575,12 @@
     0.021595,
     0.040368,
     0.022198
-   ]
+   ],
+   "policy": {
+    "intent": "cod_shipping",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hii any more pieces left of the palazzo",
@@ -459,7 +596,12 @@
     0.071517,
     0.057719,
     0.06473
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hello check my page",
@@ -475,7 +617,12 @@
     0.04564,
     0.04421,
     0.072549
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hi you sent the wrong size and nobody is replying 😭",
@@ -491,7 +638,12 @@
     0.026316,
     0.367412,
     0.018325
-   ]
+   ],
+   "policy": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hi paid 3 days ago, no confirmation yet thanks",
@@ -507,7 +659,12 @@
     0.114212,
     0.069139,
     0.117227
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Barter collab possible",
@@ -523,7 +680,12 @@
     0.025192,
     0.027033,
     0.028423
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hii cost of this anarkali?",
@@ -539,7 +701,12 @@
     0.029949,
     0.04385,
     0.049804
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hello packaging was poened when it arrived",
@@ -555,7 +722,12 @@
     0.060985,
     0.074196,
     0.060621
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Wrong colour bheja hai, i ordered navy",
@@ -571,7 +743,12 @@
     0.061941,
     0.04866,
     0.033517
-   ]
+   ],
+   "policy": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "HEY ❤️",
@@ -587,7 +764,12 @@
     0.043867,
     0.030929,
     0.044657
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "mam do you ship internationally yaar",
@@ -603,7 +785,12 @@
     0.031595,
     0.059705,
     0.036724
-   ]
+   ],
+   "policy": {
+    "intent": "cod_shipping",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "packaging was opened when it arrived",
@@ -619,7 +806,12 @@
     0.06141,
     0.084837,
     0.065382
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "rate kya hai",
@@ -635,7 +827,12 @@
     0.060815,
     0.071122,
     0.033735
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hii paid 3 days ago, no confirmation yet",
@@ -651,7 +848,12 @@
     0.104909,
     0.066731,
     0.122559
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "I'M AN INFLUENCER FROM JAIPUR, DM FOR COLLAB",
@@ -667,7 +869,12 @@
     0.085963,
     0.08974,
     0.093021
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hi what's the price of the sling bag asap",
@@ -683,7 +890,12 @@
     0.043629,
     0.032743,
     0.028104
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "follow for follow?",
@@ -699,7 +911,12 @@
     0.109008,
     0.076573,
     0.436976
-   ]
+   ],
+   "policy": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hello??",
@@ -715,7 +932,12 @@
     0.058241,
     0.074566,
     0.052548
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hello?? 🔥",
@@ -731,7 +953,12 @@
     0.058241,
     0.074566,
     0.052548
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "good morning asap",
@@ -747,7 +974,12 @@
     0.045615,
     0.047416,
     0.061664
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "is the crop top available in M 🙏",
@@ -763,7 +995,12 @@
     0.046182,
     0.089587,
     0.046355
-   ]
+   ],
+   "policy": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hello packaging was opened when it arrived",
@@ -779,7 +1016,12 @@
     0.060985,
     0.074196,
     0.060621
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Hello??",
@@ -795,7 +1037,12 @@
     0.058241,
     0.074566,
     0.052548
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Mam hi! i'm a creator with 20k followers, open to collab",
@@ -811,7 +1058,12 @@
     0.055558,
     0.059248,
     0.243921
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "do you have this in mustard",
@@ -827,7 +1079,12 @@
     0.061352,
     0.160559,
     0.102201
-   ]
+   ],
+   "policy": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "hellooo",
@@ -843,7 +1100,12 @@
     0.082818,
     0.094303,
     0.098434
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "Sir?",
@@ -859,7 +1121,12 @@
     0.068377,
     0.11047,
     0.088674
-   ]
+   ],
+   "policy": {
+    "intent": "cod_shipping",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "Hi! i'm a creator with 20k followers, open to collab???",
@@ -875,7 +1142,12 @@
     0.050674,
     0.05822,
     0.217241
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hello barter collab possible ❤️",
@@ -891,7 +1163,12 @@
     0.0305,
     0.028535,
     0.031403
-   ]
+   ],
+   "policy": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "mam wrong colour bheja hai, i ordered white",
@@ -907,7 +1184,12 @@
     0.06582,
     0.049746,
     0.03147
-   ]
+   ],
+   "policy": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
   },
   {
    "text": "Order placed on monday, no update",
@@ -923,7 +1205,12 @@
     0.052352,
     0.045838,
     0.06939
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "paid 3 days ago, no confirmation yet!! 😍",
@@ -939,7 +1226,12 @@
     0.118115,
     0.074493,
     0.160847
-   ]
+   ],
+   "policy": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "RTAE KYA HAI JI",
@@ -955,7 +1247,12 @@
     0.102187,
     0.104084,
     0.056796
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "EXCHANGE POSSIBLE HAI",
@@ -971,7 +1268,12 @@
     0.50189,
     0.050466,
     0.038813
-   ]
+   ],
+   "policy": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "",
@@ -987,7 +1289,12 @@
     0.082818,
     0.094303,
     0.098434
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "😍😍",
@@ -1003,7 +1310,12 @@
     0.082818,
     0.094303,
     0.098434
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
   },
   {
    "text": "PRICE???",
@@ -1019,7 +1331,12 @@
     0.009309,
     0.016861,
     0.014734
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hiiiii",
@@ -1035,7 +1352,12 @@
     0.023649,
     0.029174,
     0.038294
-   ]
+   ],
+   "policy": {
+    "intent": "greeting",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "order 12345 kab aayega bhai",
@@ -1051,7 +1373,12 @@
     0.021952,
     0.014569,
     0.018222
-   ]
+   ],
+   "policy": {
+    "intent": "order_status",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "सर ??",
@@ -1067,7 +1394,12 @@
     0.025412,
     0.041077,
     0.025116
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "भाई??",
@@ -1083,7 +1415,12 @@
     0.025412,
     0.041077,
     0.025116
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "éxl",
@@ -1099,7 +1436,12 @@
     0.023651,
     0.749263,
     0.02641
-   ]
+   ],
+   "policy": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "ping\n",
@@ -1115,7 +1457,12 @@
     0.048833,
     0.05424,
     0.05524
-   ]
+   ],
+   "policy": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "size xl\n",
@@ -1131,7 +1478,12 @@
     0.008358,
     0.911589,
     0.009391
-   ]
+   ],
+   "policy": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "kurta का price?",
@@ -1147,7 +1499,12 @@
     0.028708,
     0.039814,
     0.035974
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
   },
   {
    "text": "hello\nprice?",
@@ -1163,7 +1520,1526 @@
     0.023949,
     0.031066,
     0.028861
-   ]
+   ],
+   "policy": {
+    "intent": "price",
+    "source": "model",
+    "lowConfidence": false
+   }
+  }
+ ],
+ "policy_cases": [
+  {
+   "proba": [
+    0.016667,
+    0.016667,
+    0.016667,
+    0.25,
+    0.6,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.016667,
+    0.016667,
+    0.016667,
+    0.25,
+    0.6,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.016667,
+    0.016667,
+    0.016667,
+    0.25,
+    0.6,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.016667,
+    0.016667,
+    0.016667,
+    0.25,
+    0.6,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667,
+    0.016667
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.022222,
+    0.022222,
+    0.022222,
+    0.2,
+    0.6,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.022222,
+    0.022222,
+    0.022222,
+    0.2,
+    0.6,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.022222,
+    0.022222,
+    0.022222,
+    0.2,
+    0.6,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.022222,
+    0.022222,
+    0.022222,
+    0.2,
+    0.6,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222,
+    0.022222
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.06,
+    0.06,
+    0.06,
+    0.21,
+    0.25,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.06,
+    0.06,
+    0.06,
+    0.21,
+    0.25,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.06,
+    0.06,
+    0.06,
+    0.21,
+    0.25,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.06,
+    0.06,
+    0.06,
+    0.21,
+    0.25,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.06
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.024444,
+    0.024444,
+    0.024444,
+    0.18,
+    0.6,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.024444,
+    0.024444,
+    0.024444,
+    0.18,
+    0.6,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.024444,
+    0.024444,
+    0.024444,
+    0.18,
+    0.6,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.024444,
+    0.024444,
+    0.024444,
+    0.18,
+    0.6,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444,
+    0.024444
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.068889,
+    0.068889,
+    0.068889,
+    0.18,
+    0.2,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.068889,
+    0.068889,
+    0.068889,
+    0.18,
+    0.2,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.068889,
+    0.068889,
+    0.068889,
+    0.18,
+    0.2,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "price",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.068889,
+    0.068889,
+    0.068889,
+    0.18,
+    0.2,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889,
+    0.068889
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "size",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.027778,
+    0.027778,
+    0.027778,
+    0.35,
+    0.4,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.027778,
+    0.027778,
+    0.027778,
+    0.35,
+    0.4,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.027778,
+    0.027778,
+    0.027778,
+    0.35,
+    0.4,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.027778,
+    0.027778,
+    0.027778,
+    0.35,
+    0.4,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778,
+    0.027778
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.083333,
+    0.083333,
+    0.083333,
+    0.05,
+    0.2,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.083333,
+    0.083333,
+    0.083333,
+    0.05,
+    0.2,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.083333,
+    0.083333,
+    0.083333,
+    0.05,
+    0.2,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "price",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.083333,
+    0.083333,
+    0.083333,
+    0.05,
+    0.2,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333,
+    0.083333
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "size",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.038889,
+    0.038889,
+    0.038889,
+    0.05,
+    0.6,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.038889,
+    0.038889,
+    0.038889,
+    0.05,
+    0.6,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.038889,
+    0.038889,
+    0.038889,
+    0.05,
+    0.6,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.038889,
+    0.038889,
+    0.038889,
+    0.05,
+    0.6,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889,
+    0.038889
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.067708,
+    0.000261,
+    0.153081,
+    0.059728,
+    0.046271,
+    0.155237,
+    0.197497,
+    0.101326,
+    0.204806,
+    0.01396,
+    0.000125
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.083557,
+    0.02705,
+    0.084715,
+    0.027794,
+    0.115427,
+    0.017686,
+    0.289291,
+    0.023523,
+    0.019036,
+    0.020981,
+    0.29094
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "price",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.200325,
+    0.010466,
+    0.000627,
+    0.004125,
+    0.164517,
+    0.000494,
+    0.007198,
+    0.063061,
+    0.092283,
+    0.45487,
+    0.002033
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "size",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.02066,
+    0.026622,
+    0.043296,
+    0.07921,
+    0.029949,
+    0.018317,
+    0.063878,
+    0.001407,
+    0.228642,
+    2.3e-05,
+    0.487995
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.00262,
+    0.186969,
+    0.027272,
+    0.109747,
+    0.008384,
+    0.023205,
+    0.000194,
+    0.088107,
+    0.136504,
+    0.014033,
+    0.402965
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.019673,
+    0.017184,
+    0.028002,
+    0.104591,
+    0.107316,
+    0.057423,
+    0.140498,
+    0.045963,
+    0.122892,
+    0.007128,
+    0.349332
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.132479,
+    0.057113,
+    0.070879,
+    0.001974,
+    0.000434,
+    0.022675,
+    0.504888,
+    0.01171,
+    0.161717,
+    0.032033,
+    0.004098
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.091494,
+    0.3893,
+    0.239105,
+    0.003677,
+    0.112246,
+    0.028838,
+    0.058942,
+    0.006946,
+    0.050607,
+    8e-06,
+    0.018836
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "cod_shipping",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.065491,
+    0.044175,
+    0.03233,
+    0.004062,
+    0.000512,
+    0.000996,
+    0.182309,
+    0.243517,
+    0.249124,
+    0.0007,
+    0.176785
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "size",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.003525,
+    0.013331,
+    0.027934,
+    0.114729,
+    0.045217,
+    0.12631,
+    0.428065,
+    0.030529,
+    0.049878,
+    0.146513,
+    0.013969
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.02266,
+    0.056938,
+    0.087876,
+    0.086716,
+    0.012618,
+    0.028365,
+    0.067093,
+    0.001855,
+    0.098813,
+    0.112472,
+    0.424593
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.107326,
+    0.033401,
+    0.084657,
+    0.114918,
+    0.001297,
+    0.000801,
+    0.027056,
+    0.052111,
+    0.336246,
+    0.153713,
+    0.088473
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.164126,
+    0.15306,
+    0.004546,
+    0.113003,
+    0.055437,
+    0.099704,
+    0.005647,
+    0.050309,
+    0.262191,
+    0.087197,
+    0.004782
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.010591,
+    5.6e-05,
+    0.146751,
+    0.030554,
+    0.058835,
+    0.04404,
+    0.000529,
+    0.642272,
+    0.002249,
+    0.054615,
+    0.009509
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.446522,
+    0.014849,
+    0.091501,
+    8.3e-05,
+    0.009499,
+    0.003004,
+    0.040509,
+    0.185305,
+    0.166575,
+    0.032361,
+    0.009791
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.198818,
+    0.024757,
+    0.168907,
+    0.181766,
+    0.0888,
+    0.167791,
+    0.114916,
+    0.029324,
+    0.006609,
+    0.001452,
+    0.016861
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.171424,
+    0.055921,
+    0.097077,
+    0.053303,
+    0.177776,
+    0.24705,
+    0.020072,
+    0.008108,
+    0.004572,
+    0.045619,
+    0.119078
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.023932,
+    0.077617,
+    0.092418,
+    0.029922,
+    0.007334,
+    0.078207,
+    0.524713,
+    0.039562,
+    0.033058,
+    0.009316,
+    0.08392
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "order_status",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.127047,
+    0.08311,
+    0.00666,
+    0.401243,
+    0.009637,
+    0.212594,
+    0.009003,
+    0.0628,
+    0.011557,
+    0.075234,
+    0.001115
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.020999,
+    0.010163,
+    0.04506,
+    0.016711,
+    0.067955,
+    0.019851,
+    0.04789,
+    0.012166,
+    0.052068,
+    0.019397,
+    0.687738
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "spam",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.108998,
+    0.133428,
+    0.293597,
+    0.024858,
+    0.04349,
+    0.214693,
+    0.075139,
+    0.003146,
+    0.031543,
+    1.8e-05,
+    0.07109
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "collab",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.125474,
+    0.220765,
+    0.004723,
+    0.038046,
+    0.007711,
+    0.074427,
+    0.004428,
+    0.133394,
+    0.346467,
+    0.033664,
+    0.0109
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.026919,
+    0.028145,
+    0.126288,
+    0.631802,
+    0.008624,
+    0.002245,
+    0.010554,
+    0.000196,
+    0.086038,
+    0.04867,
+    0.030518
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.018559,
+    0.060895,
+    0.000895,
+    0.083645,
+    0.000874,
+    0.267852,
+    0.205045,
+    0.091528,
+    0.073928,
+    0.196774,
+    5e-06
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.183895,
+    0.192708,
+    0.004742,
+    1.6e-05,
+    0.063212,
+    0.00505,
+    0.147081,
+    0.211456,
+    0.007382,
+    0.177783,
+    0.006675
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.008598,
+    0.04046,
+    0.230943,
+    0.010928,
+    0.210903,
+    0.23642,
+    0.019571,
+    0.065081,
+    0.120466,
+    0.011235,
+    0.045396
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "price",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.086874,
+    0.011673,
+    0.610762,
+    3.4e-05,
+    0.0625,
+    0.001984,
+    0.052155,
+    0.023089,
+    0.068624,
+    0.081942,
+    0.000363
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.093062,
+    0.064234,
+    0.020812,
+    0.120877,
+    0.004208,
+    0.127583,
+    0.29949,
+    0.004451,
+    0.03888,
+    0.087053,
+    0.139349
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "order_status",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.321486,
+    0.075891,
+    0.041725,
+    0.016786,
+    0.147575,
+    0.021575,
+    0.086224,
+    0.072784,
+    0.126384,
+    0.062619,
+    0.026951
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "availability",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.006173,
+    0.254995,
+    0.054633,
+    0.178139,
+    0.133905,
+    0.006817,
+    0.015084,
+    0.092444,
+    0.000242,
+    0.245076,
+    0.012493
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.25794,
+    0.00649,
+    0.076711,
+    0.231475,
+    0.036136,
+    0.029195,
+    0.002796,
+    0.280548,
+    0.030385,
+    0.043984,
+    0.00434
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    6.9e-05,
+    0.0279,
+    0.068629,
+    0.060201,
+    0.043338,
+    0.003394,
+    0.298857,
+    0.021733,
+    0.093762,
+    0.018289,
+    0.363828
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.032844,
+    0.075646,
+    0.007504,
+    0.031391,
+    0.037517,
+    0.043815,
+    0.014518,
+    0.102418,
+    0.003859,
+    0.417058,
+    0.23343
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.000276,
+    0.084009,
+    0.201683,
+    0.079068,
+    0.250814,
+    0.188553,
+    0.127916,
+    0.027723,
+    0.0,
+    0.023543,
+    0.016415
+   ],
+   "rule": null,
+   "expected": {
+    "intent": "follow_up",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.064836,
+    0.00546,
+    0.23305,
+    0.091256,
+    0.143982,
+    0.119373,
+    9.3e-05,
+    0.026327,
+    0.200853,
+    0.022176,
+    0.092596
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "size",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.240982,
+    0.001517,
+    0.017658,
+    0.25803,
+    0.047029,
+    0.164162,
+    0.063764,
+    0.023588,
+    0.159365,
+    0.006289,
+    0.017616
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "complaint",
+    "source": "model",
+    "lowConfidence": true
+   }
+  },
+  {
+   "proba": [
+    0.106048,
+    0.020677,
+    0.077228,
+    0.049126,
+    0.000189,
+    0.0,
+    0.091107,
+    0.013816,
+    0.270197,
+    0.233401,
+    0.138211
+   ],
+   "rule": "size",
+   "expected": {
+    "intent": "size",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.004448,
+    0.088361,
+    0.088437,
+    0.001067,
+    0.211499,
+    0.055444,
+    0.13286,
+    0.088672,
+    0.040846,
+    0.116431,
+    0.171934
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.002469,
+    0.004888,
+    0.086059,
+    0.069065,
+    0.051496,
+    0.098551,
+    0.0771,
+    0.087468,
+    0.303718,
+    0.205331,
+    0.013856
+   ],
+   "rule": "price",
+   "expected": {
+    "intent": "return_exchange",
+    "source": "model",
+    "lowConfidence": false
+   }
+  },
+  {
+   "proba": [
+    0.001095,
+    0.184412,
+    0.023979,
+    9.3e-05,
+    0.255288,
+    0.029628,
+    0.215115,
+    0.038317,
+    0.24491,
+    0.000348,
+    0.006815
+   ],
+   "rule": "complaint",
+   "expected": {
+    "intent": "complaint",
+    "source": "rules",
+    "lowConfidence": false
+   }
   }
  ]
 }

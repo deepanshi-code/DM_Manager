@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, predictProba, modelInfo } from '../src/classifier/index.js';
+import { classify, decide, predictProba, modelInfo } from '../src/classifier/index.js';
 import { keywordIntent, preprocess, tokens } from '../src/classifier/features.js';
 import { conversationIntent, isChasing, priorityFor } from '../src/intents.js';
 
@@ -24,6 +24,54 @@ test('JS inference matches the Python model (parity)', () => {
     assert.equal(argmax(proba), argmax(sample.proba), `different top class for "${sample.text}"`);
   }
   assert.ok(worst < 1e-4, `max probability difference ${worst}`);
+});
+
+test('model.json carries the complaint cut-off tau_c chosen in ml/train.py', () => {
+  const info = modelInfo();
+  assert.equal(info.complaintThreshold, parity.complaint_threshold);
+  assert.equal(info.threshold, parity.threshold);
+});
+
+test('classify() matches Python policy_decide on real messages (parity)', () => {
+  const kc = parity.classes.indexOf('complaint');
+  let checked = 0;
+  for (const sample of parity.samples) {
+    // Skip a sample only if a probability sits within the 1e-4 parity tolerance of a cut-off,
+    // where rounding could legitimately flip the decision.
+    const near = (p, t) => t != null && Math.abs(p - t) < 1e-4;
+    if (near(Math.max(...sample.proba), parity.threshold) || near(sample.proba[kc], parity.complaint_threshold)) continue;
+    const r = classify(sample.text);
+    assert.deepEqual(
+      { intent: r.intent, source: r.source, lowConfidence: r.lowConfidence },
+      sample.policy,
+      `different decision for "${sample.text}"`,
+    );
+    checked++;
+  }
+  assert.ok(checked >= parity.samples.length - 2, `only ${checked} samples checked`);
+});
+
+test('decide() matches Python policy_decide on constructed cases, incl. the tau_c step', () => {
+  assert.ok(parity.policy_cases.length > 0);
+  let tauCases = 0;
+  for (const c of parity.policy_cases) {
+    const r = decide(c.proba, parity.classes, c.rule, parity.threshold, parity.complaint_threshold);
+    assert.deepEqual({ intent: r.intent, source: r.source, lowConfidence: r.lowConfidence }, c.expected,
+      `proba ${JSON.stringify(c.proba)} rule ${c.rule}`);
+    if (c.expected.intent === 'complaint' && c.expected.source === 'model'
+      && c.proba.indexOf(Math.max(...c.proba)) !== parity.classes.indexOf('complaint')) tauCases++;
+  }
+  if (parity.complaint_threshold != null) assert.ok(tauCases > 0, 'no case exercises the tau_c step');
+});
+
+test('tau_c step: complaint wins below the top class, and is off when tau_c is null', () => {
+  const classes = parity.classes;
+  const proba = classes.map((c) => (c === 'complaint' ? 0.25 : c === 'price' ? 0.55 : 0.2 / (classes.length - 2)));
+  assert.deepEqual(decide(proba, classes, null, 0.3, 0.2),
+    { intent: 'complaint', confidence: 0.25, source: 'model', lowConfidence: true });
+  assert.equal(decide(proba, classes, null, 0.3, 0.3).intent, 'price');
+  assert.equal(decide(proba, classes, null, 0.3, null).intent, 'price');
+  assert.equal(decide(proba, classes, 'size', 0.3, 0.2).intent, 'complaint');
 });
 
 test('preprocessing normalises numbers, repeats and case', () => {

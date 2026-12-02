@@ -34,6 +34,7 @@ export function modelInfo() {
     available: true,
     analyzer: model.analyzer,
     threshold: model.threshold,
+    complaintThreshold: model.complaint_threshold ?? null,
     trainedAt: model.trained_at,
     classes: model.classes,
     testMetrics: model.test_metrics,
@@ -69,12 +70,35 @@ export function predictProba(text) {
 }
 
 /**
- * The decision policy (evaluated in ml/train.py as "Server policy"):
- *   1. model, if its confidence >= threshold
- *   2. otherwise the keyword rule, if one matches
- *   3. otherwise the model's best guess, flagged lowConfidence
+ * The decision policy. Same as policy_decide() in ml/train.py, which evaluates it as "Server policy";
+ * the parity test checks both give the same answer.
+ *   1. a matching complaint keyword always wins
+ *   2. cost-aware complaint step: P(complaint) >= complaintThreshold (tau_c) -> complaint, even if another
+ *      class is more probable; lowConfidence when P(complaint) < threshold. tau_c is chosen in
+ *      ml/train.py on grouped-CV training predictions, assuming a missed complaint costs 5x a false
+ *      alarm (see ml/reports/phase2_evaluation.md). null/undefined disables this step.
+ *   3. model, if its confidence >= threshold
+ *   4. otherwise the keyword rule, if one matches
+ *   5. otherwise the model's best guess, flagged lowConfidence
  * Returns { intent, confidence, source, lowConfidence }.
  */
+export function decide(proba, classes, rule, threshold, complaintThreshold) {
+  let best = 0;
+  for (let k = 1; k < proba.length; k++) if (proba[k] > proba[best]) best = k;
+  const confidence = proba[best];
+  // A missed complaint loses URGENT priority, the costliest mistake this classifier can make.
+  if (rule === 'complaint') return { intent: 'complaint', confidence, source: 'rules', lowConfidence: false };
+  const kc = classes.indexOf('complaint');
+  if (complaintThreshold != null && kc >= 0 && proba[kc] >= complaintThreshold) {
+    return { intent: 'complaint', confidence: proba[kc], source: 'model', lowConfidence: proba[kc] < threshold };
+  }
+  if (confidence >= threshold) {
+    return { intent: classes[best], confidence, source: 'model', lowConfidence: false };
+  }
+  if (rule) return { intent: rule, confidence, source: 'rules', lowConfidence: false };
+  return { intent: classes[best], confidence, source: 'model', lowConfidence: true };
+}
+
 export function classify(text) {
   const rule = keywordIntent(text);
   const p = predictProba(text);
@@ -83,15 +107,5 @@ export function classify(text) {
       ? { intent: rule, confidence: null, source: 'rules', lowConfidence: false }
       : { intent: 'unclassified', confidence: null, source: 'none', lowConfidence: true };
   }
-  let best = 0;
-  for (let k = 1; k < p.proba.length; k++) if (p.proba[k] > p.proba[best]) best = k;
-  const confidence = p.proba[best];
-  // A matching complaint keyword always wins (same rule as policy_decide in ml/train.py):
-  // a missed complaint loses URGENT priority, the costliest mistake this classifier can make.
-  if (rule === 'complaint') return { intent: 'complaint', confidence, source: 'rules', lowConfidence: false };
-  if (confidence >= model.threshold) {
-    return { intent: p.classes[best], confidence, source: 'model', lowConfidence: false };
-  }
-  if (rule) return { intent: rule, confidence, source: 'rules', lowConfidence: false };
-  return { intent: p.classes[best], confidence, source: 'model', lowConfidence: true };
+  return decide(p.proba, p.classes, rule, model.threshold, model.complaint_threshold);
 }
