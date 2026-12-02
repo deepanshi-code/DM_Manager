@@ -42,7 +42,7 @@ The problem addressed is that of small businesses that sell through Instagram an
 
 The system has an Express API \[10\], a PostgreSQL database \[7\] (PGlite \[8\] in development) and a React dashboard \[9\]. It receives Instagram webhook events \[6\], stores each message exactly once and tracks every conversation through the states NEW, OPEN, WAITING\_ON\_CUSTOMER and RESOLVED. "Overdue" is a separate timer flag, computed from the oldest unanswered customer message. The inbox puts overdue chats first (except low-priority, likely-spam chats), then sorts by priority (URGENT > NORMAL > LOW) and then by longest waiting time. A hybrid classifier, logistic regression over TF-IDF word features plus keyword-rule features \[1\], \[2\], combined with keyword rules (a complaint keyword always wins, then the model is used if confident, then the other keyword rules, and otherwise the model's best guess, flagged as low-confidence), assigns each message one of 11 intents such as price, complaint and spam. Context rules raise the priority of customers who are chasing a reply. Other features include saved replies suggested by intent, overdue alerts, follow-up reminders, team notes, bulk actions, agent login and sending replies through the Instagram API.
 
-All 90 automated server tests and 11 Python tests pass, with 94.2% line coverage. An AI-assisted pre-submission code review (six AI review agents, each finding re-checked by three further AI agents and then verified by the developer) confirmed 26 defects, and all of them were fixed. A load test on a single laptop with embedded PostgreSQL (PGlite) sent 5,498 webhook events, including duplicate re-deliveries. It stored all 4,672 unique DMs exactly once, with no duplicates, and passed all six correctness checks; throughput was about 103 to 180 events per second across runs (p95 latency 227 ms and 139 ms). With about 2,000 chats, the inbox loaded in 18 to 28 ms. On a synthetic test set of 380 messages, the server's classification policy reached 79.2% accuracy, 78.1% macro-F1 and 54.1% complaint recall (optimistic, because of rule leakage; synthetic data). Before a policy flaw found in the review was fixed, the figures were 76.1%, 73.9% and 21.6%. A demonstration with synthetic data is hosted on a free cloud web service with a free PostgreSQL database.
+All 101 automated server tests, 11 Python tests and 9 automated browser tests pass, with 94.0% line coverage. An AI-assisted pre-submission code review (six AI review agents, each finding re-checked by three further AI agents and then verified by the developer) confirmed 26 defects, and all of them were fixed. A load test on a single laptop with embedded PostgreSQL (PGlite) sent 5,498 webhook events, including duplicate re-deliveries. It stored all 4,672 unique DMs exactly once, with no duplicates, and passed all six correctness checks; throughput was about 103 to 180 events per second across runs (p95 latency 227 ms and 139 ms). With about 2,000 chats, the inbox loaded in 18 to 28 ms. On a synthetic test set of 380 messages, the server's classification policy reached 79.2% accuracy, 78.1% macro-F1 and 54.1% complaint recall (optimistic, because of rule leakage; synthetic data). Before a policy flaw found in the review was fixed, the figures were 76.1%, 73.9% and 21.6%. A demonstration with synthetic data is hosted on a free cloud web service with a free PostgreSQL database.
 
 The project has clear limitations. All data is synthetic, and because the keyword rules were written after seeing all templates, both the keyword baseline and the rule-feature model behind the server policy are leaked, so their test scores are optimistic. The Instagram integration has been tested only against fakes that follow Meta's documented format, not against Meta itself. No pilot with a real business, real-message accuracy evaluation or usability study has been done yet.
 
@@ -141,7 +141,7 @@ The rest of this report is organised as follows:
 
 This chapter reviews the concepts and techniques that DM Manager builds on and the systems that small businesses selling through Instagram already use. It has five parts. The first covers ideas from customer-support inboxes: service level targets, reply-time tracking, prioritisation and saved (canned) responses. The second sets out the limits of the native Instagram inbox when message volume is high. The third gives background on text classification, covering bag-of-words and TF-IDF features, logistic regression, keyword rules, macro-F1, data leakage and grouped cross-validation. The fourth discusses inter-annotator agreement. The fifth covers the limits of the messaging API, especially the 24-hour reply window. The chapter ends by stating the research gap that this project addresses.
 
-Commercial customer-support and social-inbox products exist. This chapter describes their common ideas in general terms only and does not claim specific features or prices for any named product.
+Commercial customer-support and social-inbox products exist. Section 2.7 compares what three of them document for Instagram direct messages, using only their official help pages.
 
 ### 2.2 Customer-Support Inbox Concepts
 
@@ -255,7 +255,26 @@ Connecting to Instagram programmatically is done through Meta's Instagram Platfo
 
 The DM Manager implementation of these points has been tested only against fakes that follow the documented format. It has not yet been tested against the live Meta API.
 
-### 2.7 Research Gap
+### 2.7 Comparison with Existing Tools
+
+Three kinds of tool already help businesses answer Instagram direct messages: the professional inbox in the Instagram app, the inbox in Meta Business Suite, and general helpdesk products with an Instagram channel, represented here by Zendesk. Table 2.2 compares what their official help pages document with DM Manager's features. The pages were read on 2 December 2026. "Not documented" means that no page read for this comparison describes the feature; it does not prove that the feature is absent. The full table, with every source, is in `docs/COMPARISON.md`.
+
+**Table 2.2. Documented Instagram DM features of existing tools (official help pages, accessed 2 December 2026)**
+
+| Feature | Instagram app (professional) | Meta Business Suite | Zendesk (Instagram channel) | DM Manager |
+| --- | --- | --- | --- | --- |
+| Configurable reply-time target with overdue flag | Not documented | Partial: an "identify unanswered messages" automation \[16\]; no configurable target documented | Yes: reply-time SLA policies, on higher paid tiers \[19\] | Yes |
+| Inbox ordered overdue first, then priority, then waiting time | Partial: manual folders and flags \[14\] | Not documented | Partial: views, with missed targets highlighted \[19\] | Yes |
+| Automatic classification of messages by type | Not documented | Partial: automatic replies on up to five exact keywords \[16\]; not classification | Not documented | Yes |
+| Saved replies | Yes, with shortcuts \[14\] | Yes, suggested when relevant \[21\] | Yes, as macros (`docs/COMPARISON.md`) | Yes, suggested by message type |
+| Assignment and private team notes | Not documented | Yes \[15\], \[17\] | Yes (`docs/COMPARISON.md`) | Yes |
+| Reply-time metrics for Instagram | Not documented | Not documented for Instagram | Partial: SLA achieved and breached \[19\] | Yes |
+| Messaging-window enforcement | Not documented | Not documented | Yes \[18\] | Yes |
+| Cost | Free | Free | Paid per agent per month | Free, self-hosted |
+
+The comparison changes how the project should be positioned. Meta Business Suite already provides, at no cost, much of a basic team inbox for Instagram: assignment, private notes, labels and saved replies. Those features alone would not justify a new tool. What no Meta page read for this comparison documents is the part DM Manager is built around: a configurable reply-time target with an overdue flag and overdue-first ordering, automatic classification by message type, and reply-time measurement for Instagram. A paid helpdesk such as Zendesk does document reply-time targets and messaging-window handling, so against helpdesks DM Manager's case is cost, simplicity and Instagram-specific defaults rather than unique functionality. Whether these differences shorten reply times for real sellers is the question the planned pilot must answer.
+
+### 2.8 Research Gap
 
 The review points to a gap between general-purpose support tooling and the needs of small businesses selling through Instagram:
 
@@ -717,6 +736,16 @@ Before submission, an AI-assisted code review was carried out: six AI review age
 
 Some limits are known and accepted for the current scale. Login throttling is held in memory, so it resets when the server restarts and cannot be shared across several server processes. The public demo runs with `AUTH=off`; this is safe there only because all of its data is synthetic. A deployment that handles real customer data must set `AUTH=on`, set `IG_APP_SECRET`, and serve the application over HTTPS.
 
+### 4.8 Privacy and Data Retention
+
+The system stores customers' messages, so privacy is part of the design. `docs/PRIVACY.md` lists every personal-data field, why it is kept and for how long. Three mechanisms limit what is held:
+
+- **Minimal exports.** The report CSV contains no message text or notes.
+- **Retention.** `RETENTION_DAYS` (default 0, meaning off) sets how long message text is kept. An hourly job finds RESOLVED conversations whose last activity is older than that, where last activity is the later of the last message and the last real status change, and replaces the text of their messages and notes with "\[removed by retention policy\]". The status is re-checked under a row lock, so a conversation reopened at that moment is skipped. Text is redacted rather than rows deleted, because reply-time metrics are computed from timestamps; deleting rows would silently change past metrics. A test confirms that the statistics and the report CSV are identical before and after redaction. Redacted messages are also excluded from exported training labels.
+- **Erasure on request.** `npm run erase -- <id or @handle> [--dry-run]` deletes one customer's notes, status history, messages, conversations and contact record in a single transaction. An ambiguous handle is refused. The audit record keeps only the time and row counts, because a log naming the person would itself retain their data.
+
+These mechanisms support principles found in India's Digital Personal Data Protection Act, 2023 \[20\], such as purpose limitation, erasure on request and reasonable security safeguards. This is a description of the design in general terms, not a legal assessment of compliance. Erasure does not reach Instagram itself, CSV files already downloaded, or backups.
+
 ## Chapter 5: Implementation
 
 ### 5.1 Overview of the Implementation
@@ -999,7 +1028,7 @@ On the development laptop the embedded database alone took about 300 MB at start
 
 **Configuration.** All settings are environment variables, read in one file (`config.js`). `server/.env.example` documents them. Secrets such as `IG_ACCESS_TOKEN` and `IG_APP_SECRET` are read only from the environment and are never logged.
 
-**Automated tests.** Server tests use Node's built-in `node:test` runner (`npm test`) and run against real PostgreSQL through PGlite. The test files are `stateMachine`, `flow`, `classifier`, `phase3`, `phase4`, `workspace`, `http`, `demo` and `review-fixes`. They cover idempotent webhooks, both orders of echo arrival, late webhooks, the Send API request format and error handling (using an injected fake `fetch`), login and throttling, demo seeding and refresh, and full HTTP flows including signature and security-header checks. docs/EVALUATION.md, last measured on 28 November 2026, reports 90 of 90 server tests and 11 of 11 Python tests passing, with 94.2% line coverage, 87.3% branch coverage and 89.1% function coverage.
+**Automated tests.** Server tests use Node's built-in `node:test` runner (`npm test`) and run against real PostgreSQL through PGlite. The test files are `stateMachine`, `flow`, `classifier`, `phase3`, `phase4`, `workspace`, `http`, `demo` and `review-fixes`. They cover idempotent webhooks, both orders of echo arrival, late webhooks, the Send API request format and error handling (using an injected fake `fetch`), login and throttling, demo seeding and refresh, and full HTTP flows including signature and security-header checks. docs/EVALUATION.md, last measured on 28 November 2026, reports 101 of 101 server tests and 11 of 11 Python tests passing, with 94.0% line coverage, 87.2% branch coverage and 89.6% function coverage.
 
 **AI-assisted code review.** Before submission, six AI review agents each checked one area (server logic, dashboard, security, deployment, ML pipeline and documentation). Every reported defect was given to three further AI agents instructed to disprove it, and only defects that at least two of them confirmed were kept; the developer then verified and fixed each one. Twenty-six defects were confirmed and all were fixed in one commit, most with a regression test in `review-fixes.test.js`, `demo.test.js` or the Python tests (docs/EVALUATION.md, Section 6a). The high-severity ones were demo seeding that could wipe real data, complaints losing URGENT priority, a hosted demo that could stay stale, and a dashboard that skipped the login screen when the server was unreachable on first load. Several fixes are described in the sections above.
 
@@ -1049,9 +1078,9 @@ The server suite runs with `npm test` in `server/`. The Python suite for the ano
 
 #### 6.2.1 Results
 
-`docs/EVALUATION.md` records the results from 28 November 2026 on a Windows 11 laptop with Node.js 24 and PGlite, after the defects found in the pre-submission code review had been fixed. The server suite has **90 tests, and all 90 pass**. The Python suite has **11 tests, and all 11 pass**.
+`docs/EVALUATION.md` records the results from 2 December 2026 on a Windows 11 laptop with Node.js 24 and PGlite, after the defects found in the pre-submission code review had been fixed. The server suite has **101 tests, and all 101 pass**. The Python suite has **11 tests, and all 11 pass**.
 
-Coverage was measured with Node's built-in coverage tool (`node --test --experimental-test-coverage "test/**/*.test.js"` in `server/`) on the current 90-test suite.
+Coverage was measured with Node's built-in coverage tool (`node --test --experimental-test-coverage "test/**/*.test.js"` in `server/`) on the current 101-test suite.
 
 **Table 6.2. Code coverage (from `docs/EVALUATION.md`)**
 
@@ -1063,9 +1092,13 @@ Coverage was measured with Node's built-in coverage tool (`node --test --experim
 | `routes/webhook.js` | 97.0 % |
 | `demo.js` | 96.9 % |
 | `auth.js` | 91.3 % |
-| **All files** | **94.2 % of lines, 87.3 % of branches, 89.1 % of functions** |
+| **All files** | **94.0 % of lines, 87.2 % of branches, 89.6 % of functions** |
 
-The uncovered lines in `auth.js` handle password changes and enabling or disabling accounts. Only the command-line administration script uses them. The overall line figure is lowered mainly by start-up code in `index.js`, which is checked by running the server rather than line by line in tests. High line coverage shows that most code runs during tests. It does not show that every important case is checked. Branch coverage of 87.3 % means some conditional paths are not exercised.
+The uncovered lines in `auth.js` handle password changes and enabling or disabling accounts. Only the command-line administration script uses them. The overall line figure is lowered mainly by start-up code in `index.js`, which is checked by running the server rather than line by line in tests. High line coverage shows that most code runs during tests. It does not show that every important case is checked. Branch coverage of 87.2 % means some conditional paths are not exercised.
+
+#### 6.2.2 Automated Browser Tests
+
+Nine end-to-end tests drive the real dashboard in Microsoft Edge with Playwright (`npm run test:e2e`). Each run builds the dashboard, starts a fresh server on a throwaway database with the synthetic demo inbox, and checks: inbox order (overdue first, matching the API); inserting a saved reply with key 1, typing over its placeholder and sending it; resolving and undoing; correcting a message-type label; setting a reminder and adding a team note; bulk assignment of two chats; the median reply time on the Overview screen; a `/app?c=<id>` deep link; and the `?` shortcuts help. All nine tests passed on three consecutive runs. They replace the manual walkthrough as the main guard against interface regressions, although the visual checks in light mode, dark mode and phone width were still done by hand.
 
 ### 6.3 Load Testing
 
@@ -1178,6 +1211,12 @@ The most serious weakness of the model on its own is **complaint recall of 21.6 
 #### 6.5.4 Reproducibility
 
 `python ml/generate_dataset.py` followed by `python ml/train.py` rebuilds the dataset and retrains the model from scratch. The new `model.json` is identical to the committed file apart from its timestamp (checked twice), and every score in the evaluation report is unchanged. The `classifier.test.js` suite checks that the JavaScript inference used by the server gives the same probabilities as the Python model, with differences below 1e-4.
+
+#### 6.5.5 Cost-Aware Complaint Threshold
+
+Because a missed complaint is the costliest error, a further policy step was tested: classify a message as a complaint whenever the model's probability of complaint reaches a threshold τc, even if another class scores higher. τc was chosen on the training data only, using the same grouped 5-fold cross-validation, by minimising 5 × missed complaints + 1 × false alarms. The 5:1 cost ratio is a stated assumption, not a measured value. The chosen value was 0.2 (cross-validated complaint recall 75.6 % and precision 93.2 % for the model alone).
+
+On the test set the step **changed no decisions**: accuracy, macro-F1 and complaint recall stayed at 79.2 %, 78.1 % and 54.1 %. All test complaints the model flags at 0.2 already match a complaint keyword. The 17 complaints still missed come from two phrasings, a package that arrived opened and a payment not yet confirmed, whose predicted probability of complaint is 0.08 to 0.11, close to a uniform guess over 11 classes. No threshold can catch them without a flood of false alarms (95 in cross-validation at 0.10). The step is kept because it costs nothing on this data and may help on real messages, but this negative result shows that complaint recall needs better features or real data, not threshold tuning. The selection procedure was changed once, from simulating the whole policy to scoring the model alone, before any test result with the step was computed; `ml/reports/phase2_evaluation.md` reports both.
 
 ### 6.6 Defects Found and Fixed
 
@@ -1312,7 +1351,7 @@ The table below assesses each objective against evidence in the repository. A st
 
 | Objective | How it was addressed | Evidence | Status |
 | --- | --- | --- | --- |
-| Ensure no conversation can be forgotten | Lifecycle states (NEW, OPEN, WAITING\_ON\_CUSTOMER, RESOLVED); a `needs_reply_since` timer; an overdue flag kept separate from status; inbox ordered overdue-first, then longest-waiting | 90/90 server tests pass (94.2% line coverage); load-test check "no unanswered chat hidden from To reply": 0 hidden; Undo test; regression tests for late or retried messages that had already been answered | Met (on synthetic data) |
+| Ensure no conversation can be forgotten | Lifecycle states (NEW, OPEN, WAITING\_ON\_CUSTOMER, RESOLVED); a `needs_reply_since` timer; an overdue flag kept separate from status; inbox ordered overdue-first, then longest-waiting | 101/101 server tests and 9/9 browser tests pass (94.0% line coverage); load-test check "no unanswered chat hidden from To reply": 0 hidden; Undo test; regression tests for late or retried messages that had already been answered | Met (on synthetic data) |
 | Handle high message volume correctly | Idempotent webhook ingestion (`UNIQUE` message id, `ON CONFLICT DO NOTHING`); one conversation per customer; echoes stored once | Load test (all 6 correctness checks pass): 4,672/4,672 unique DMs and 828/828 echoes stored once, 0 duplicates, 1,951/1,951 one conversation per customer; 180 events/s with p95 latency 139 ms in the latest run (103 events/s, p95 227 ms in an earlier run); inbox read in 18 ms (earlier 28 ms) with about 2,000 chats | Met (single laptop, single process) |
 | Classify DMs by type and prioritise urgent ones | TF-IDF and logistic regression model trained with scikit-learn \[1\], run in Node with a parity test; complaint-keyword override; keyword-rule fallback; "chasing" context rule; agent corrections stored alongside predictions | Server policy: 79.2% accuracy, 78.1% macro-F1 and 54.1% complaint recall on a template-grouped synthetic test set of 380 rows (leaked and optimistic, see Section 7.3.1); parity test below 1e-4 | Partly met: complaint recall is only about half, and no real data has been used |
 | Reply faster to repeated questions | Type-matched saved replies with keyboard insertion; usage and edit tracking; overdue and urgent alerts | `phase3.test.js`; browser walkthrough of the saved-reply flow; `/api/stats` template metrics | Partly met: implemented, but reply-time improvement has not been measured with real agents |
@@ -1383,7 +1422,7 @@ The work was delivered in four phases. Phase 1 built the inbox, the lifecycle st
 
 The evaluation recorded in `docs/EVALUATION.md` supports the following conclusions about the system as built:
 
-- All 90 automated server tests and all 11 Python tests pass. Coverage is 94.2 % of lines, 87.3 % of branches and 89.1 % of functions.
+- All 101 automated server tests, all 11 Python tests and all 9 automated browser tests pass. Coverage is 94.0 % of lines, 87.2 % of branches and 89.6 % of functions.
 - In the load test (5,498 webhook events from 1,500 customers), all six correctness checks passed: every unique message was stored exactly once, no duplicates were created, and no unanswered conversation was hidden from the "To reply" view. Under steady load (20 concurrent deliveries, one laptop) the latest run processed about 180 events per second with a 95th-percentile latency of 139 ms; an earlier run on the same laptop reached about 103 events per second (p95 227 ms). Speed varies between runs on a laptop, but both figures are far above the rate implied by 500 messages a day.
 - The security checks found no open issues after two fixes: security headers were added, and `%` and `_` are now escaped in search. The checks (signature, login, cross-site, injection, header and dependency checks) cover several risk categories also listed in the OWASP Top 10 \[11\].
 - An AI-assisted pre-submission code review (six review areas, with each reported defect re-checked by three further AI agents) confirmed 26 defects, including a demo-mode setting that could wipe real data and a classification policy that let a low-confidence model override a complaint keyword. All 26 were fixed, most with a regression test.
@@ -1396,6 +1435,8 @@ The results do not show that the tool helps a real business. All data used so fa
 ### 8.2 Future Work
 
 The first items below close the gaps listed under "Not yet evaluated" in `docs/EVALUATION.md`. The later items address the "Known limitations" in `README.md` (inline webhook processing, polling, in-memory state, manual token refresh and command-line agent management). The final item, LLM-drafted replies, is this report's own proposal.
+
+Ready-to-run instruments now exist for the two human studies. `docs/validation/` holds a 12-question seller survey, an interview guide and a summary script, with the thresholds that would count as evidence that the problem is common fixed in advance; it is meant for sellers other than the one who first described the problem. `docs/usability/` holds a facilitator script, seven timed tasks, the SUS questionnaire and a scoring script. Neither study has been run yet.
 
 #### 8.2.1 Real-data evaluation and retraining with an agreement study
 
@@ -1429,7 +1470,7 @@ Three to five people should complete fixed tasks, each timed, followed by the Sy
 
 #### 8.2.5 Accessibility audit and automated UI tests
 
-Keyboard use and labels have been checked by hand only. A formal audit against WCAG 2.1 \[13\], using an automated checker and a screen-reader pass, should be carried out. Browser-level tests for the main dashboard flows should be added so that interface regressions are caught automatically.
+Keyboard use and labels have been checked by hand only. A formal audit against WCAG 2.1 \[13\], using an automated checker and a screen-reader pass, should be carried out. Nine automated browser tests now cover the main dashboard flows (Section 6.2.2); they should be extended as the interface grows.
 
 #### 8.2.6 Queue for webhook processing
 
@@ -1475,6 +1516,22 @@ Saved replies are deliberately rule-based, so that the system cannot invent a pr
 &#91;12\] D. Jurafsky and J. H. Martin, *Speech and Language Processing*, 3rd ed. draft. \[Online\]. Available: https://web.stanford.edu/\~jurafsky/slp3/
 
 &#91;13\] W3C, "Web Content Accessibility Guidelines (WCAG) 2.1," W3C Recommendation, 2018. \[Online\]. Available: https://www.w3.org/TR/WCAG21/
+
+&#91;14\] Instagram Help Centre, "About professional features in Instagram Direct professional inbox." \[Online\]. Available: https://help.instagram.com/1264898753662278 (Accessed: 2 Dec. 2026)
+
+&#91;15\] Meta Business Help Centre, "About Inbox in Meta Business Suite." \[Online\]. Available: https://www.facebook.com/business/help/294426838452244 (Accessed: 2 Dec. 2026)
+
+&#91;16\] Meta Business Help Centre, "About Inbox automations in Meta Business Suite." \[Online\]. Available: https://www.facebook.com/business/help/395965998733706 (Accessed: 2 Dec. 2026)
+
+&#91;17\] Meta Business Help Centre, "Assign Conversations in Inbox on Meta Business Suite Desktop." \[Online\]. Available: https://www.facebook.com/business/help/1200925110276123 (Accessed: 2 Dec. 2026)
+
+&#91;18\] Zendesk Help, "Adding and configuring the Instagram Direct channel." \[Online\]. Available: https://support.zendesk.com/hc/en-us/articles/4408835013018-Adding-and-configuring-Instagram-Direct (Accessed: 2 Dec. 2026)
+
+&#91;19\] Zendesk Help, "About SLA policies and how they work." \[Online\]. Available: https://support.zendesk.com/hc/en-us/articles/5600997516058-About-SLA-policies-and-how-they-work (Accessed: 2 Dec. 2026)
+
+&#91;20\] Government of India, *The Digital Personal Data Protection Act, 2023* (No. 22 of 2023).
+
+&#91;21\] Meta Business Help Centre, "About Inbox suggestions in Meta Business Suite." \[Online\]. Available: https://www.facebook.com/business/help/991413128263758 (Accessed: 2 Dec. 2026)
 
 *Online sources should be re-checked and dated ("Accessed: …") before final submission.*
 
@@ -1525,13 +1582,13 @@ The password is generated by the script and not typed on the command line, so it
 #### A.4 Tests, load test and demo data
 
 ```bash
-npm test                         # 90 automated server tests
+npm test                         # 101 automated server tests
 npm run test:ml                  # 11 Python tests for the ML data tools
 npm run loadtest                 # 5,000+ DMs: nothing lost or duplicated, timings
 npm run demo:reset               # fresh, realistic demo inbox (server stopped)
 ```
 
-`docs/EVALUATION.md` reports 90 of 90 server tests passing (94.2 % line, 87.3 % branch and 89.1 % function coverage), 11 of 11 Python tests passing, and all 6 load-test checks passing over 5,498 webhook events from 1,500 customers. The load-test speed varies between runs on the same laptop: the latest run handled about 180 events per second (p95 139 ms) and an earlier run about 103 events per second (p95 227 ms). These tests include regression tests for the 26 defects found and fixed in the pre-submission code review.
+`docs/EVALUATION.md` reports 101 of 101 server tests passing (94.0 % line, 87.2 % branch and 89.6 % function coverage), 9 of 9 browser tests passing, 11 of 11 Python tests passing, and all 6 load-test checks passing over 5,498 webhook events from 1,500 customers. The load-test speed varies between runs on the same laptop: the latest run handled about 180 events per second (p95 139 ms) and an earlier run about 103 events per second (p95 227 ms). These tests include regression tests for the 26 defects found and fixed in the pre-submission code review.
 
 #### A.5 Simulator options
 

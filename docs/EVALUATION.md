@@ -1,27 +1,29 @@
 # Testing and evaluation
 
 What was tested, how, the results, and what is **not** yet evaluated. Every number below
-can be reproduced with the commands shown. Last measured on 28 Nov 2026 on a Windows 11 laptop,
+can be reproduced with the commands shown. Last measured on 2 Dec 2026 on a Windows 11 laptop,
 Node.js 24, embedded PostgreSQL (PGlite).
 
 ## 1. Summary
 
 | Area | Method | Result |
 |---|---|---|
-| Server logic and API | 90 automated tests (`npm test`) | **90 / 90 pass** |
-| Code coverage | Node's built-in coverage | **94.2 % of lines**, 87.3 % of branches, 89.1 % of functions |
+| Server logic and API | 101 automated tests (`npm test`) | **101 / 101 pass** |
+| Code coverage | Node's built-in coverage | **94.0 % of lines**, 87.2 % of branches, 89.6 % of functions |
 | ML tools | 11 Python tests (`npm run test:ml`) | **11 / 11 pass** |
 | Correctness under load | 5,498 webhook events, 1,500 customers (`npm run loadtest`) | **All 6 checks pass**: nothing lost, nothing duplicated |
 | Speed under load | Same run | 100–180 webhook events/s across runs; inbox loads in under 30 ms with ~2,000 chats |
 | Security | Signature, login, cross-site, injection, header and dependency checks | **No issues open**; fixed during testing (§5, §6) |
 | Classifier | Retrained from scratch (`python ml/train.py`) | **Reproducible**; complaint recall of the deployed policy raised from 21.6 % to 54.1 % (§4) |
-| User interface | End-to-end walkthrough in a browser, light/dark, phone width | All flows work (§6) |
+| User interface | 9 automated browser tests in Microsoft Edge (`npm run test:e2e`), plus a manual walkthrough, light/dark, phone width | **9 / 9 pass** on 3 consecutive runs (§6b); all flows work by hand (§6) |
+| Privacy | Retention and erasure features with 7 tests (`privacy.test.js`) | Old resolved chats redacted without changing metrics; one customer erased completely (§5a) |
 | AI-assisted code review | 6 AI review agents, each finding re-checked by 3 more AI agents (§6a) | **26 confirmed defects, all fixed** with regression tests |
 
 ## 2. Automated tests
 
 ```bash
-npm test          # 90 server tests (node:test, real PostgreSQL via PGlite)
+npm test          # 101 server tests
+npm run test:e2e  # 9 browser tests (Playwright + Microsoft Edge) (node:test, real PostgreSQL via PGlite)
 npm run test:ml   # 11 Python tests for the anonymiser and agreement tools
 ```
 
@@ -35,6 +37,7 @@ npm run test:ml   # 11 Python tests for the anonymiser and agreement tools
 | `workspace.test.js` | team features | notes, reminders (rules and auto-clear), order numbers, presence, Mine, bulk actions, report |
 | `http.test.js` | real HTTP | webhook handshake and signatures, full agent flow, security checks, bad input, security headers |
 | `demo.test.js` | hosted demo | demo inbox loaded and refreshed by age, interrupted loads redone, refusal to wipe in real-customer mode |
+| `privacy.test.js` | privacy | retention off by default, only old resolved chats redacted, metrics unchanged, erasure of one customer only, dry run |
 | `review-fixes.test.js` | review findings | late webhooks, first-reply times, echo attribution, CSV formula injection, login throttling |
 
 **Coverage** (`node --test --experimental-test-coverage "test/**/*.test.js"` in `server/`):
@@ -47,7 +50,8 @@ npm run test:ml   # 11 Python tests for the anonymiser and agreement tools
 | routes/webhook.js | 97.0 % |
 | demo.js | 96.9 % |
 | auth.js | 91.3 % (uncovered: password change and account enable/disable, used by the CLI) |
-| **all files** | **94.2 %** (lower than before only because startup code in index.js is tested by running it, not line by line) |
+| services/privacy.js | 93.5 % |
+| **all files** | **94.0 %** (startup code in index.js is tested by running it, not line by line) |
 
 ## 3. Load test: correct at high volume?
 
@@ -102,6 +106,16 @@ accuracy. The rule baseline and the rule features are optimistic because the rul
 after seeing all templates. Complaint recall is still only about half, so complaints remain the
 weakest class. Real-data evaluation is listed in §8.
 
+**Cost-aware complaint threshold (2 Dec 2026).** A further policy step flags a message as a
+complaint when the model's P(complaint) ≥ τ_c, even if another class scores higher. τ_c = 0.2 was
+chosen on the training data only (grouped 5-fold cross-validation), minimising
+5 × missed complaints + 1 × false alarms; the 5:1 cost ratio is an assumption, not a measurement.
+**On the test set it changes no decisions**: all metrics above are identical. The 17 complaints
+still missed come from two phrasings ("packaging was opened when it arrived", "paid 3 days ago,
+no confirmation yet") whose P(complaint) is 0.08–0.11, no better than chance over 11 classes, so
+no threshold can catch them without flooding agents with false alarms. Fixing them needs better
+features or real data. Details: `ml/reports/phase2_evaluation.md`.
+
 ## 5. Security checks
 
 | Check | How | Result |
@@ -125,6 +139,15 @@ weakest class. Real-data evaluation is listed in §8.
    computers). Now tested.
 2. **Search treated `%` and `_` as wildcards**, so searching "%" matched every chat. They're now
    literal characters. Now tested.
+
+## 5a. Privacy
+
+See [docs/PRIVACY.md](PRIVACY.md): what personal data is stored and why, `RETENTION_DAYS`
+(redacts message text of resolved chats older than N days while keeping timestamps, so reply-time
+metrics are unchanged; off by default), `npm run erase -- <id|@handle> [--dry-run]` (deletes one
+customer's data in one transaction; the audit log keeps counts, not identifiers), and the relation
+to India's DPDP Act 2023 in general terms (not legal advice). Existing tools compared in
+[docs/COMPARISON.md](COMPARISON.md).
 
 ## 6. End-to-end walkthrough (browser)
 
@@ -177,11 +200,21 @@ refuted and dropped). All 26 are fixed, most with a regression test (`review-fix
 | Medium | `train.py --real` measured the threshold-only model, not the policy the server runs. |
 | Low | Eight smaller issues: echo attribution in the activity log, Escape and `?` in dialogs, shortcuts after ticking a checkbox, sign-out leftovers, unhandled Undo errors, interrupted demo loads, lowercase or all-caps names in the anonymiser, a wrong feature description in the ML report. |
 
+## 6b. Automated browser tests
+
+`npm run test:e2e` (Playwright, using the installed Microsoft Edge) builds the dashboard, starts a
+fresh server on a throwaway database with the synthetic demo inbox, and checks nine flows: inbox
+order (overdue first, matching the API), inserting and editing a saved reply and sending it,
+resolve and Undo, correcting a message-type label, setting a reminder and adding a team note, bulk
+assignment, the median reply time on Overview, a `/app?c=<id>` deep link, and the `?` shortcuts
+help. **9 / 9 passed on three consecutive runs.**
+
 ## 7. How to repeat everything
 
 ```bash
 npm test
 npm run test:ml
+npm run test:e2e
 npm run loadtest
 python ml/generate_dataset.py
 python ml/train.py
@@ -192,10 +225,10 @@ npm audit
 
 | Gap | Why it matters | How to close it |
 |---|---|---|
+| **Problem not validated beyond one seller** | The need was described by one business | Run the survey and interviews in [docs/validation](validation/README.md); evidence thresholds are fixed there in advance |
 | **No real Instagram test yet** | The Meta API is tested against fakes that follow its documented format, not against Meta itself | Follow `docs/INSTAGRAM_SETUP.md` with a test account; record the result |
 | **No real-message accuracy** | Synthetic data is cleaner than real DMs | Collect consented, anonymised messages (`ml/anonymize.py`), label them with two people (`ml/agreement.py`), run `train.py --real` |
 | **No pilot with a shop** | The real question is whether customers get answered faster | One week before / one week after with one seller: median reply time, % on time, customers never answered, saved-reply use (all in the report CSV) |
 | **No usability study** | Speed for real agents isn't measured | 3–5 people do fixed tasks; time them and use the SUS questionnaire. A ready kit (script, tasks, SUS form, scorer) is in [docs/usability](usability/README.md) |
 | **No formal accessibility audit** | Keyboard use and labels were checked by hand, not against WCAG | Run an automated checker and a screen-reader pass |
-| **No automated UI tests** | The interface was tested by hand | Add Playwright tests for the main flows |
 | **One server process** | Login throttling and "also viewing" live in memory | Move them to the database or Redis before running several servers |
