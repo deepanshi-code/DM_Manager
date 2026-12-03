@@ -24,7 +24,16 @@ function Row({ c, selected, showStatus, now, onSelect, checked, anyChecked, onTo
   return (
     <div className={`row-wrap ${checked ? 'checked' : ''} ${anyChecked ? 'selecting' : ''}`}>
     <label className="row-check" title="Select for a bulk action (x)">
-      <input type="checkbox" checked={checked} onChange={() => onToggleCheck(c.id)} aria-label={`Select ${name}`} />
+      {/* One Tab stop per row: the checkbox joins the Tab order only once a bulk selection has
+          started (keyboard users start one with x on the open chat). Until then it stays
+          reachable by mouse and touch. */}
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={() => onToggleCheck(c.id)}
+        aria-label={`Select ${name}`}
+        tabIndex={anyChecked ? 0 : -1}
+      />
     </label>
     <button
       type="button"
@@ -76,7 +85,7 @@ export default function ConversationList({
     : EMPTY[filter] ?? ['Nothing here', 'No conversations in this view.'];
 
   return (
-    <section className="list" aria-label="Conversations">
+    <section className="list" aria-label="Conversations" id="conversation-list" tabIndex={-1}>
       <div className="list-tools">
         <label className="search">
           <Icon name="search" size={16} />

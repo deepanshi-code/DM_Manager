@@ -155,6 +155,47 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('region', { name: 'Overview' })).toBeVisible();
   });
+
+  test('skip links are the first Tab stops and move focus to the list and the conversation', async ({ page }) => {
+    await openInbox(page);
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Tab');
+    const toList = page.getByRole('link', { name: 'Skip to conversation list', exact: true });
+    await expect(toList).toBeFocused();
+    await expect(toList).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(rows(page).first().locator('button.row')).toBeFocused();
+
+    // Open a chat with the keyboard, then jump from the top of the page straight to it.
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', { name: /^Conversation with / })).toBeVisible();
+    // (After blur() browsers resume Tab from the last focused element, so start at the first link.)
+    await toList.focus();
+    await page.keyboard.press('Tab');
+    const toMain = page.getByRole('link', { name: 'Skip to conversation', exact: true });
+    await expect(toMain).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+    await page.keyboard.press('Tab');
+    const inMain = await page.evaluate(() => Boolean(document.activeElement?.closest('#main-content')));
+    expect(inMain, 'the next Tab stop is inside the conversation').toBe(true);
+  });
+
+  test('each inbox row is one Tab stop until a bulk selection starts', async ({ page }) => {
+    await openInbox(page);
+    await rows(page).first().locator('button.row').focus();
+    await page.keyboard.press('Tab');
+    await expect(rows(page).nth(1).locator('button.row')).toBeFocused();
+
+    // Starting a selection (x on the open chat) brings the checkboxes into the Tab order.
+    await rows(page).first().locator('button.row').click();
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('x');
+    await expect(page.getByText(/1 selected/)).toBeVisible();
+    await rows(page).nth(1).locator('button.row').focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(rows(page).nth(1).getByRole('checkbox')).toBeFocused();
+  });
 });
 
 test.describe('accessibility (phone width)', () => {

@@ -42,6 +42,16 @@ const isTyping = (el) =>
   el && ((el.tagName === 'INPUT' && TEXT_INPUTS.has((el.type || 'text').toLowerCase()))
     || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
+// Skip links move keyboard focus without changing the URL. The conversation list skips its
+// search and filter boxes and lands on the first row; the main area takes focus itself.
+const skipTo = (id) => (e) => {
+  e.preventDefault();
+  const target = document.getElementById(id);
+  if (!target) return;
+  const firstRow = id === 'conversation-list' ? target.querySelector('ul.rows .row') : null;
+  (firstRow ?? target).focus();
+};
+
 export default function App() {
   // null = still checking; { required, agent } once the server has answered.
   const [session, setSession] = useState(null);
@@ -403,6 +413,10 @@ export default function App() {
 
   return (
     <div className={`app ${selectedId ? 'show-thread' : 'show-inbox'}`}>
+      <nav className="skip-links" aria-label="Skip links">
+        <a href="#conversation-list" onClick={skipTo('conversation-list')}>Skip to conversation list</a>
+        <a href="#main-content" onClick={skipTo('main-content')}>{showThread ? 'Skip to conversation' : 'Skip to main content'}</a>
+      </nav>
       <Rail
         view={selectedId ? 'inbox' : 'overview'}
         counts={counts}
@@ -522,7 +536,7 @@ export default function App() {
           <button type="button" className="link" onClick={() => setError('')}>Dismiss</button>
         </div>
       )}
-      <main className="main">
+      <main className="main" id="main-content" tabIndex={-1}>
         {showThread ? (
           <div className="thread-wrap">
           <ConversationView

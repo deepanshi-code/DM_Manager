@@ -110,9 +110,15 @@ colour-contrast checks, all verified by hand from computed colours:
   visible ring, and Escape closes the dialog and returns focus to the button that opened it.
 - **Working without a mouse:** `j` opens the next chat, Escape returns to the Overview.
 
-Observed but not changed: each inbox row has two Tab stops (select checkbox, then the row), so reaching
-the conversation pane by Tab alone takes many presses. Landmarks (`nav`, `aside`, `main`) and the
-`j`/`k`, `/`, `r` shortcuts give faster routes; a "skip to conversation" link would still help.
+- **One Tab stop per inbox row:** the row's select checkbox joins the Tab order only once a bulk
+  selection has started (`x` on the open chat starts one); before that, Tab moves row to row.
+- **Skip links:** the first two Tab stops are "Skip to conversation list" (focuses the first row,
+  past the search and filter boxes) and "Skip to conversation" ("Skip to main content" when no chat is
+  open), which focuses the main area so the next Tab is inside the conversation. They are hidden until
+  focused. Both behaviours are checked by tests in `e2e/accessibility.spec.mjs`.
+
+Earlier each row took two Tab stops and there was no skip link, so reaching the conversation by Tab
+alone took many presses; both were fixed after the first audit.
 
 ## What this audit does not cover
 

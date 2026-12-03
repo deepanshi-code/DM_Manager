@@ -15,7 +15,7 @@ Node.js 24, embedded PostgreSQL (PGlite).
 | Speed under load | Same run | 100–180 webhook events/s across runs; inbox loads in under 30 ms with ~2,000 chats |
 | Security | Signature, login, cross-site, injection, header and dependency checks | **No issues open**; fixed during testing (§5, §6) |
 | Classifier | Retrained from scratch (`python ml/train.py`) | **Reproducible**; complaint recall of the deployed policy raised from 21.6 % to 54.1 % (§4) |
-| User interface | 22 automated browser tests in Microsoft Edge (`npm run test:e2e`): 9 flow tests and 13 accessibility/keyboard checks, plus a manual walkthrough | **22 / 22 pass** (§6b) |
+| User interface | 24 automated browser tests in Microsoft Edge (`npm run test:e2e`): 9 flow tests and 15 accessibility/keyboard checks, plus a manual walkthrough | **24 / 24 pass** (§6b) |
 | Accessibility | axe-core 4.14.1, WCAG 2.0/2.1 A and AA rules, 9 states incl. dark mode and phone width | **165 failing elements → 0**, no rules suppressed ([ACCESSIBILITY.md](ACCESSIBILITY.md)) |
 | Privacy | Retention and erasure features with 7 tests (`privacy.test.js`) | Old resolved chats redacted without changing metrics; one customer erased completely (§5a) |
 | AI-assisted code review | 6 AI review agents, each finding re-checked by 3 more AI agents (§6a) | **26 confirmed defects, all fixed** with regression tests |
@@ -209,7 +209,7 @@ order (overdue first, matching the API), inserting and editing a saved reply and
 resolve and Undo, correcting a message-type label, setting a reminder and adding a team note, bulk
 assignment, the median reply time on Overview, a `/app?c=<id>` deep link, and the `?` shortcuts
 help. **9 / 9 passed on three consecutive runs.** The same command also runs the accessibility
-audit and keyboard checks in `e2e/accessibility.spec.mjs` (22 tests in total, all passing).
+audit and keyboard checks in `e2e/accessibility.spec.mjs` (24 tests in total, all passing), including skip links and one Tab stop per inbox row.
 
 ## 7. How to repeat everything
 
