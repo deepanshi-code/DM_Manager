@@ -16,7 +16,7 @@ export function initialsOf(name = '') {
 export default function Avatar({ name = '?', size = 40, status }) {
   return (
     <span className="avatar" style={{ '--size': `${size}px`, '--h': hue(name) }} aria-hidden="true">
-      <span className="avatar-inner">{initialsOf(name)}</span>
+      <span className="avatar-inner"><span className="avatar-initials">{initialsOf(name)}</span></span>
       {status && <span className={`avatar-dot ${status}`} />}
     </span>
   );

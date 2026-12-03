@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icon.jsx';
+import { trapFocus } from './trapFocus.js';
 
 const SHORTCUTS = [
   ['j / ↓', 'Next conversation'],
@@ -32,6 +33,7 @@ export default function ShortcutsHelp({ onClose }) {
         aria-modal="true"
         aria-labelledby="shortcuts-title"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={trapFocus}
       >
         <div className="dialog-header">
           <h2 id="shortcuts-title">Keyboard shortcuts</h2>

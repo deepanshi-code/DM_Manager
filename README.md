@@ -12,9 +12,9 @@
 
 > **Live demo** (synthetic data, no login): https://dm-manager-pfwi.onrender.com (dashboard at `/app`). Code: https://github.com/deepanshi-code/DM_Manager.
 >
-> Testing and evaluation results (coverage, load test, security checks, AI-assisted code review, what's not yet evaluated): [docs/EVALUATION.md](docs/EVALUATION.md). In short: 101/101 server tests, 11/11 Python tests and 9/9 browser tests pass; coverage is 94.0% of lines (87.2% branches, 89.6% functions); the load test (5,498 webhook events) passes all 6 correctness checks, at 103–180 events/s across laptop runs (p95 latency 139 ms in the latest run, 227 ms in an earlier one); an AI-assisted pre-submission code review (6 AI review agents, each finding re-checked by 3 more) confirmed 26 defects, all fixed.
+> Testing and evaluation results (coverage, load test, security checks, AI-assisted code review, what's not yet evaluated): [docs/EVALUATION.md](docs/EVALUATION.md). In short: 101/101 server tests, 11/11 Python tests and 22/22 browser tests pass (including an axe accessibility audit with 0 violations); coverage is 94.0% of lines (87.2% branches, 89.6% functions); the load test (5,498 webhook events) passes all 6 correctness checks, at 103–180 events/s across laptop runs (p95 latency 139 ms in the latest run, 227 ms in an earlier one); an AI-assisted pre-submission code review (6 AI review agents, each finding re-checked by 3 more) confirmed 26 defects, all fixed.
 >
-> Also: [how it compares with Instagram, Meta Business Suite and Zendesk](docs/COMPARISON.md) · [privacy, retention and erasure](docs/PRIVACY.md) · [usability-study kit](docs/usability/README.md) · [seller survey kit](docs/validation/README.md).
+> Also: [how it compares with Instagram, Meta Business Suite and Zendesk](docs/COMPARISON.md) · [privacy, retention and erasure](docs/PRIVACY.md) · [accessibility audit](docs/ACCESSIBILITY.md) · [usability-study kit](docs/usability/README.md) · [seller survey kit](docs/validation/README.md).
 >
 > Capstone: Phases 1–3 and the Phase 4 code are done. Going live still needs a Meta developer app and a test account: see [docs/INSTAGRAM_SETUP.md](docs/INSTAGRAM_SETUP.md). For presenting, see [docs/DEMO.md](docs/DEMO.md).
 
@@ -31,7 +31,7 @@ npm run dev:server               # API on http://localhost:4000
 npm run dev:client               # front page http://localhost:5173, dashboard /app  (second terminal)
 npm run simulate                 # replay synthetic DMs (third terminal)
 npm test                         # 101 automated server tests
-npm run test:e2e                 # 9 browser tests in Microsoft Edge (Playwright)
+npm run test:e2e                 # 22 browser tests in Microsoft Edge: flows + accessibility audit
 npm run erase -- @handle --dry-run  # privacy: show what erasing one customer would delete
 npm run test:ml                  # 11 Python tests (anonymiser, agreement tools)
 npm run loadtest                 # 5,498 webhook events (4,672 unique DMs): nothing lost or duplicated, timings

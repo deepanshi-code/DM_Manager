@@ -15,7 +15,8 @@ Node.js 24, embedded PostgreSQL (PGlite).
 | Speed under load | Same run | 100–180 webhook events/s across runs; inbox loads in under 30 ms with ~2,000 chats |
 | Security | Signature, login, cross-site, injection, header and dependency checks | **No issues open**; fixed during testing (§5, §6) |
 | Classifier | Retrained from scratch (`python ml/train.py`) | **Reproducible**; complaint recall of the deployed policy raised from 21.6 % to 54.1 % (§4) |
-| User interface | 9 automated browser tests in Microsoft Edge (`npm run test:e2e`), plus a manual walkthrough, light/dark, phone width | **9 / 9 pass** on 3 consecutive runs (§6b); all flows work by hand (§6) |
+| User interface | 22 automated browser tests in Microsoft Edge (`npm run test:e2e`): 9 flow tests and 13 accessibility/keyboard checks, plus a manual walkthrough | **22 / 22 pass** (§6b) |
+| Accessibility | axe-core 4.14.1, WCAG 2.0/2.1 A and AA rules, 9 states incl. dark mode and phone width | **165 failing elements → 0**, no rules suppressed ([ACCESSIBILITY.md](ACCESSIBILITY.md)) |
 | Privacy | Retention and erasure features with 7 tests (`privacy.test.js`) | Old resolved chats redacted without changing metrics; one customer erased completely (§5a) |
 | AI-assisted code review | 6 AI review agents, each finding re-checked by 3 more AI agents (§6a) | **26 confirmed defects, all fixed** with regression tests |
 
@@ -207,7 +208,8 @@ fresh server on a throwaway database with the synthetic demo inbox, and checks n
 order (overdue first, matching the API), inserting and editing a saved reply and sending it,
 resolve and Undo, correcting a message-type label, setting a reminder and adding a team note, bulk
 assignment, the median reply time on Overview, a `/app?c=<id>` deep link, and the `?` shortcuts
-help. **9 / 9 passed on three consecutive runs.**
+help. **9 / 9 passed on three consecutive runs.** The same command also runs the accessibility
+audit and keyboard checks in `e2e/accessibility.spec.mjs` (22 tests in total, all passing).
 
 ## 7. How to repeat everything
 
@@ -225,10 +227,10 @@ npm audit
 
 | Gap | Why it matters | How to close it |
 |---|---|---|
-| **Problem not validated beyond one seller** | The need was described by one business | Run the survey and interviews in [docs/validation](validation/README.md); evidence thresholds are fixed there in advance |
+| **Problem not validated beyond one seller** | The need was described by one business | Run the survey and interviews in [docs/validation](validation/README.md) (also as a hosted form); evidence thresholds are fixed there in advance |
 | **No real Instagram test yet** | The Meta API is tested against fakes that follow its documented format, not against Meta itself | Follow `docs/INSTAGRAM_SETUP.md` with a test account; record the result |
 | **No real-message accuracy** | Synthetic data is cleaner than real DMs | Collect consented, anonymised messages (`ml/anonymize.py`), label them with two people (`ml/agreement.py`), run `train.py --real` |
 | **No pilot with a shop** | The real question is whether customers get answered faster | One week before / one week after with one seller: median reply time, % on time, customers never answered, saved-reply use (all in the report CSV) |
 | **No usability study** | Speed for real agents isn't measured | 3–5 people do fixed tasks; time them and use the SUS questionnaire. A ready kit (script, tasks, SUS form, scorer) is in [docs/usability](usability/README.md) |
-| **No formal accessibility audit** | Keyboard use and labels were checked by hand, not against WCAG | Run an automated checker and a screen-reader pass |
+| **No screen-reader test** | The automated audit (0 violations) covers only machine-checkable rules | A person tests the main flows with NVDA or Narrator ([ACCESSIBILITY.md](ACCESSIBILITY.md)) |
 | **One server process** | Login throttling and "also viewing" live in memory | Move them to the database or Redis before running several servers |

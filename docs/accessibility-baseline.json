@@ -1,0 +1,333 @@
+[
+  {
+    "state": "conversation-dark",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 9,
+        "targets": [
+          ".rail-badge",
+          ".selected > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(6) > .row-wrap > .row.unread[type=\"button\"] > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread[type=\"button\"] > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread[type=\"button\"] > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          ".day",
+          "time[datetime=\"2026-12-03T13:18:08.336Z\"]",
+          "time[datetime=\"2026-12-03T13:23:38.352Z\"]",
+          "li > time"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 2,
+        "targets": [
+          "button[aria-label=\"Inbox\"]",
+          ".rail-avatar"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "conversation",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 11,
+        "targets": [
+          ".rail-badge",
+          ".rail-avatar > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          ".selected > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .row-wrap > .row.unread[type=\"button\"] > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(6) > .row-wrap > .row.unread[type=\"button\"] > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread[type=\"button\"] > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread[type=\"button\"] > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          ".day",
+          "time[datetime=\"2026-12-03T13:18:08.336Z\"]",
+          "time[datetime=\"2026-12-03T13:23:38.352Z\"]",
+          "li > time"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 2,
+        "targets": [
+          "button[aria-label=\"Inbox\"]",
+          ".rail-avatar"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "front-page",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 6,
+        "targets": [
+          ".lp-pv-row:nth-child(4) > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          ".lp-pv-row:nth-child(4) > .lp-pv-main > .lp-pv-line > span",
+          ".lp-pv-row:nth-child(5) > .lp-pv-main > .lp-pv-line > span",
+          ".lp-pv-input",
+          ".small",
+          "footer > span:nth-child(2)"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "inbox-dark",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 12,
+        "targets": [
+          ".rail-badge",
+          "li:nth-child(6) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          ".bars-panel > .panel-head > .panel-hint",
+          ".dim > .bar-label",
+          ".team-panel > .panel-head > .panel-hint",
+          "th:nth-child(1)",
+          "th:nth-child(2)",
+          "th:nth-child(3)",
+          "th:nth-child(4)",
+          ".hint"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 11,
+        "targets": [
+          "button[aria-label=\"Inbox\"]",
+          ".rail-avatar",
+          "li:nth-child(1) > .bar-row",
+          "li:nth-child(2) > .bar-row",
+          "li:nth-child(3) > .bar-row",
+          "li:nth-child(4) > .bar-row",
+          "li:nth-child(5) > .bar-row",
+          "li:nth-child(6) > .bar-row",
+          "li:nth-child(7) > .bar-row",
+          "li:nth-child(8) > .bar-row",
+          ".dim"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "inbox-phone",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 5,
+        "targets": [
+          ".agent > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .row-wrap > .row.unread > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(6) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "inbox",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 17,
+        "targets": [
+          ".rail-badge",
+          ".rail-avatar > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .row-wrap > .row.unread > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(6) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          ".bars-panel > .panel-head > .panel-hint",
+          ".dim > .bar-label",
+          ".team-panel > .panel-head > .panel-hint",
+          "th:nth-child(1)",
+          "th:nth-child(2)",
+          "th:nth-child(3)",
+          "th:nth-child(4)",
+          "tr:nth-child(1) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "tr:nth-child(3) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .next-row > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          ".hint"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 11,
+        "targets": [
+          "button[aria-label=\"Inbox\"]",
+          ".rail-avatar",
+          "li:nth-child(1) > .bar-row",
+          "li:nth-child(2) > .bar-row",
+          "li:nth-child(3) > .bar-row",
+          "li:nth-child(4) > .bar-row",
+          "li:nth-child(5) > .bar-row",
+          "li:nth-child(6) > .bar-row",
+          "li:nth-child(7) > .bar-row",
+          "li:nth-child(8) > .bar-row",
+          ".dim"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "overview",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 11,
+        "targets": [
+          ".bars-panel > .panel-head > .panel-hint",
+          ".dim > .bar-label",
+          ".team-panel > .panel-head > .panel-hint",
+          "th:nth-child(1)",
+          "th:nth-child(2)",
+          "th:nth-child(3)",
+          "th:nth-child(4)",
+          "tr:nth-child(1) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "tr:nth-child(3) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .next-row > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          ".hint"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 9,
+        "targets": [
+          "li:nth-child(1) > .bar-row",
+          "li:nth-child(2) > .bar-row",
+          "li:nth-child(3) > .bar-row",
+          "li:nth-child(4) > .bar-row",
+          "li:nth-child(5) > .bar-row",
+          "li:nth-child(6) > .bar-row",
+          "li:nth-child(7) > .bar-row",
+          "li:nth-child(8) > .bar-row",
+          ".dim"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "saved-replies",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 20,
+        "targets": [
+          ".rail-badge",
+          ".rail-avatar > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .row-wrap > .row.unread > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(6) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          ".bars-panel > .panel-head > .panel-hint",
+          ".dim > .bar-label",
+          ".team-panel > .panel-head > .panel-hint",
+          "th:nth-child(1)",
+          "th:nth-child(2)",
+          "th:nth-child(3)",
+          "th:nth-child(4)",
+          "tr:nth-child(1) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "tr:nth-child(3) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .next-row > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          ".hint",
+          ".saved-item:nth-child(2) > .saved-main[title=\"Edit\"] > .saved-head > .saved-uses",
+          ".saved-item:nth-child(4) > .saved-main[title=\"Edit\"] > .saved-head > .saved-uses",
+          ".saved-item:nth-child(6) > .saved-main[title=\"Edit\"] > .saved-head > .saved-uses"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 11,
+        "targets": [
+          "button[aria-label=\"Inbox\"]",
+          ".rail-avatar",
+          "li:nth-child(1) > .bar-row",
+          "li:nth-child(2) > .bar-row",
+          "li:nth-child(3) > .bar-row",
+          "li:nth-child(4) > .bar-row",
+          "li:nth-child(5) > .bar-row",
+          "li:nth-child(6) > .bar-row",
+          "li:nth-child(7) > .bar-row",
+          "li:nth-child(8) > .bar-row",
+          ".dim"
+        ]
+      }
+    ]
+  },
+  {
+    "state": "shortcuts-dialog",
+    "axeVersion": "4.14.1",
+    "rules": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 17,
+        "targets": [
+          ".rail-badge",
+          ".rail-avatar > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .row-wrap > .row.unread > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(6) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(7) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          "li:nth-child(8) > .row-wrap > .row.unread > .row-main > .row-line > .row-time[title=\"Waiting for a reply\"]",
+          ".bars-panel > .panel-head > .panel-hint",
+          ".dim > .bar-label",
+          ".team-panel > .panel-head > .panel-hint",
+          "th:nth-child(1)",
+          "th:nth-child(2)",
+          "th:nth-child(3)",
+          "th:nth-child(4)",
+          "tr:nth-child(1) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "tr:nth-child(3) > td:nth-child(1) > .team-name > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          "li:nth-child(3) > .next-row > .avatar[aria-hidden=\"true\"] > .avatar-inner",
+          ".hint"
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 11,
+        "targets": [
+          "button[aria-label=\"Inbox\"]",
+          ".rail-avatar",
+          "li:nth-child(1) > .bar-row",
+          "li:nth-child(2) > .bar-row",
+          "li:nth-child(3) > .bar-row",
+          "li:nth-child(4) > .bar-row",
+          "li:nth-child(5) > .bar-row",
+          "li:nth-child(6) > .bar-row",
+          "li:nth-child(7) > .bar-row",
+          "li:nth-child(8) > .bar-row",
+          ".dim"
+        ]
+      }
+    ]
+  }
+]

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { intentLabel } from '../format.js';
 import Icon from './Icon.jsx';
+import { trapFocus } from './trapFocus.js';
 
 const EMPTY_FORM = { id: null, title: '', intent: '', body: '' };
 
@@ -74,7 +75,10 @@ export default function SavedReplies({ intents, onInsert, onClose }) {
         aria-modal="true"
         aria-labelledby="saved-title"
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); form ? setForm(null) : onClose(); } }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') { e.stopPropagation(); form ? setForm(null) : onClose(); }
+          else trapFocus(e);
+        }}
       >
         <div className="dialog-header">
           <h2 id="saved-title">{form ? (form.id ? 'Edit saved reply' : 'New saved reply') : 'Saved replies'}</h2>

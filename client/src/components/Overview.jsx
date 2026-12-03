@@ -160,13 +160,15 @@ export default function Overview({ stats, agent, now, nextUp, loading, onStart, 
                       type="button"
                       className={`bar-row ${LOW_VALUE.has(intent) ? 'dim' : ''} ${intent === 'complaint' ? 'alert' : ''}`}
                       onClick={() => onIntent(intent)}
-                      aria-label={`${intentLabel(intent)}: ${n} waiting. Show these chats.`}
                     >
-                      <span className="bar-label">{intentLabel(intent)}</span>
-                      <span className="bar-track">
+                      {/* Name comes from the visible text plus hidden context, so it starts with what
+                          is on screen ("Price 5"): speech users can say what they see (WCAG 2.5.3). */}
+                      <span className="bar-label">{intentLabel(intent)}</span>{' '}
+                      <span className="bar-track" aria-hidden="true">
                         <span className="bar-fill" style={{ width: `${(100 * n) / maxIntent}%` }} />
                       </span>
                       <span className="bar-n">{n}</span>
+                      <span className="sr-only"> waiting. Show these chats.</span>
                     </button>
                   </li>
                 ))}

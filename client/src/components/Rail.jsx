@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import Avatar from './Avatar.jsx';
+import Avatar, { initialsOf } from './Avatar.jsx';
 import Icon from './Icon.jsx';
 
-function RailButton({ icon, label, active, pressed, badge, alert, onClick }) {
+function RailButton({ icon, label, active, pressed, badge, badgeLabel = 'waiting', alert, onClick }) {
+  const badgeText = badge > 99 ? '99+' : String(badge);
   return (
     <button
       type="button"
       className={`rail-btn ${active ? 'active' : ''} ${pressed ? 'on' : ''}`}
       onClick={onClick}
-      aria-label={label}
+      // The visible badge number is part of the name ("Inbox, 12 waiting"), so the name contains
+      // what is on screen (WCAG 2.5.3 Label in Name) and screen readers hear the count.
+      aria-label={badge > 0 ? `${label}, ${badgeText} ${badgeLabel}` : label}
       aria-current={active ? 'page' : undefined}
       aria-pressed={pressed === undefined ? undefined : pressed}
     >
       <Icon name={icon} size={20} />
-      {badge > 0 && <span className={`rail-badge ${alert ? 'alert' : ''}`}>{badge > 99 ? '99+' : badge}</span>}
+      {badge > 0 && <span className={`rail-badge ${alert ? 'alert' : ''}`}>{badgeText}</span>}
       <span className="rail-tip" aria-hidden="true">{label}</span>
     </button>
   );
@@ -66,7 +69,9 @@ export default function Rail({
             onClick={() => setMenuOpen((v) => !v)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            aria-label={`${agent || 'Agent'}: account menu`}
+            // The avatar shows only initials, so they are in the name too: a speech-input user can
+            // say "click AR" (WCAG 2.5.3 Label in Name).
+            aria-label={`Account menu: ${agent || 'Agent'}, initials ${initialsOf(agent || '?')}`}
           >
             <Avatar name={agent || '?'} size={34} status="online" />
           </button>
