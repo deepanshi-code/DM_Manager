@@ -9,3 +9,4 @@ ml/data/real/*
 .e2e-data/
 playwright-report/
 test-results/
+ml/.cache/

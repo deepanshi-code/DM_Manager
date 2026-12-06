@@ -1,0 +1,19 @@
+id,text,intent,predicted,confidence,source,corrected,sent_at
+101,packaging was opened when it arrived asap 🥺,complaint,order_status,0.31,model,complaint,2026-12-01T10:00:00.000Z
+102,Your page is so pretty!!,greeting,greeting,0.62,model,greeting,2026-12-01T10:01:00.000Z
+103,namaste plz,follow_up,greeting,0.41,model,follow_up,2026-12-01T10:02:00.000Z
+104,zip doesnt work at all,complaint,greeting,0.22,model,complaint,2026-12-01T10:03:00.000Z
+105,price kya hai,price,price,0.70,model,,2026-12-01T10:04:00.000Z
+106,this is unacceptable,angry,follow_up,0.18,model,angry,2026-12-01T10:05:00.000Z
+107,the print came out blurry,complaint,greeting,0.19,model,complaint,2026-12-01T10:06:00.000Z
+108,THE PRINT CAME OUT BLURRY!!,complaint,greeting,0.20,model,complaint,2026-12-01T10:07:00.000Z
+109,can i wash it at home,size,availability,0.21,model,size,2026-12-01T10:08:00.000Z
+110,can i wash it at home?,price,availability,0.21,model,price,2026-12-01T10:09:00.000Z
+111,"'-- not what i paid for, colour totally off",complaint,price,0.33,model,complaint,2026-12-01T10:10:00.000Z
+112,fabric is see-through cant wear it outside,complaint,size,0.24,model,complaint,2026-12-01T10:11:00.000Z
+113,box came crushed and the bangles inside were cracked,complaint,order_status,0.28,model,complaint,2026-12-01T10:12:00.000Z
+114,button fell off the first day itself,complaint,greeting,0.17,model,complaint,2026-12-01T10:13:00.000Z
+115,lining kat gayi hai,complaint,follow_up,0.15,model,complaint,2026-12-01T10:14:00.000Z
+116,"photo mein kuch aur, mila kuch aur",complaint,greeting,0.16,model,complaint,2026-12-01T10:15:00.000Z
+117,where's my money it's been 2 weeks since i sent it back,return_exchange,order_status,0.35,model,return_exchange,2026-12-01T10:16:00.000Z
+118,neft se pay kar sakte hai?,cod_shipping,follow_up,0.20,model,cod_shipping,2026-12-01T10:17:00.000Z

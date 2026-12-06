@@ -10,10 +10,11 @@ Node.js 24, embedded PostgreSQL (PGlite).
 |---|---|---|
 | Server logic and API | 101 automated tests (`npm test`) | **101 / 101 pass** |
 | Code coverage | Node's built-in coverage | **94.0 % of lines**, 87.2 % of branches, 89.6 % of functions |
-| ML tools | 11 Python tests (`npm run test:ml`) | **11 / 11 pass** |
+| ML tools | 17 Python tests (`npm run test:ml`) | **17 / 17 pass** |
 | Correctness under load | 5,498 webhook events, 1,500 customers (`npm run loadtest`) | **All 6 checks pass**: nothing lost, nothing duplicated |
 | Speed under load | Same run | 100–180 webhook events/s across runs; inbox loads in under 30 ms with ~2,000 chats |
 | Security | Signature, login, cross-site, injection, header and dependency checks | **No issues open**; fixed during testing (§5, §6) |
+| Classifier robustness | Bootstrap intervals, calibration, ablation, 131-message challenge set, embedding baseline (§4) | Deployed model generalises poorly to new wording (39.2 % macro-F1); embedding model 63.0 % |
 | Classifier | Retrained from scratch (`python ml/train.py`) | **Reproducible**; complaint recall of the deployed policy raised from 21.6 % to 54.1 % (§4) |
 | User interface | 24 automated browser tests in Microsoft Edge (`npm run test:e2e`): 9 flow tests and 15 accessibility/keyboard checks, plus a manual walkthrough | **24 / 24 pass** (§6b) |
 | Accessibility | axe-core 4.14.1, WCAG 2.0/2.1 A and AA rules, 9 states incl. dark mode and phone width | **165 failing elements → 0**, no rules suppressed ([ACCESSIBILITY.md](ACCESSIBILITY.md)) |
@@ -25,7 +26,7 @@ Node.js 24, embedded PostgreSQL (PGlite).
 ```bash
 npm test          # 101 server tests
 npm run test:e2e  # 9 browser tests (Playwright + Microsoft Edge) (node:test, real PostgreSQL via PGlite)
-npm run test:ml   # 11 Python tests for the anonymiser and agreement tools
+npm run test:ml   # 17 Python tests for the anonymiser and agreement tools
 ```
 
 | Suite | Tests | What it covers |
@@ -116,6 +117,23 @@ still missed come from two phrasings ("packaging was opened when it arrived", "p
 no confirmation yet") whose P(complaint) is 0.08–0.11, no better than chance over 11 classes, so
 no threshold can catch them without flooding agents with false alarms. Fixing them needs better
 features or real data. Details: `ml/reports/phase2_evaluation.md`.
+
+**Uncertainty, calibration and ablation** (`python ml/analysis.py` → `ml/reports/analysis.md`).
+Template-bootstrap 95 % intervals are wide (policy macro-F1 78.1 % [67.1, 87.5]; complaint recall
+54.1 % [10.5, 100]) because the test set has only 50 templates (5 for complaints), and the policy
+cannot be told apart from the leaked keyword baseline. Calibration: ECE 0.303, Brier 0.454 (the
+model is under-confident). Ablation in grouped CV: word n-grams alone 38.2 %, rule features alone
+82.9 %, both 79.0 % macro-F1, so **the deployed model's synthetic scores come mostly from the leaked
+rules**.
+
+**Challenge set and semantic baseline** (`ml/data/challenge.csv`, 131 developer-written messages
+with new phrasings, evaluation only; `python ml/embedding_baseline.py` →
+`ml/reports/embedding_baseline.md`). On unseen phrasings the deployed policy drops to 39.2 %
+macro-F1 and 22.2 % complaint recall. A multilingual sentence-embedding model
+(paraphrase-multilingual-MiniLM-L12-v2 + logistic regression, settings chosen on train only)
+reaches 63.0 % and 51.9 % with the same policy, while tying on the synthetic test set (78.2 %).
+It is not deployed: it needs about 1.2 GB of memory against the 512 MB hosting plan. Agent
+corrections can be folded into training with `python ml/train.py --corrections <csv>`.
 
 ## 5. Security checks
 

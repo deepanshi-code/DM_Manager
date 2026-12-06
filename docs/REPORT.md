@@ -42,7 +42,7 @@ The problem addressed is that of small businesses that sell through Instagram an
 
 The system has an Express API \[10\], a PostgreSQL database \[7\] (PGlite \[8\] in development) and a React dashboard \[9\]. It receives Instagram webhook events \[6\], stores each message exactly once and tracks every conversation through the states NEW, OPEN, WAITING\_ON\_CUSTOMER and RESOLVED. "Overdue" is a separate timer flag, computed from the oldest unanswered customer message. The inbox puts overdue chats first (except low-priority, likely-spam chats), then sorts by priority (URGENT > NORMAL > LOW) and then by longest waiting time. A hybrid classifier, logistic regression over TF-IDF word features plus keyword-rule features \[1\], \[2\], combined with keyword rules (a complaint keyword always wins, then the model is used if confident, then the other keyword rules, and otherwise the model's best guess, flagged as low-confidence), assigns each message one of 11 intents such as price, complaint and spam. Context rules raise the priority of customers who are chasing a reply. Other features include saved replies suggested by intent, overdue alerts, follow-up reminders, team notes, bulk actions, agent login and sending replies through the Instagram API.
 
-All 101 automated server tests, 11 Python tests and 24 automated browser tests (including an accessibility audit with zero violations) pass, with 94.0% line coverage. An AI-assisted pre-submission code review (six AI review agents, each finding re-checked by three further AI agents and then verified by the developer) confirmed 26 defects, and all of them were fixed. A load test on a single laptop with embedded PostgreSQL (PGlite) sent 5,498 webhook events, including duplicate re-deliveries. It stored all 4,672 unique DMs exactly once, with no duplicates, and passed all six correctness checks; throughput was about 103 to 180 events per second across runs (p95 latency 227 ms and 139 ms). With about 2,000 chats, the inbox loaded in 18 to 28 ms. On a synthetic test set of 380 messages, the server's classification policy reached 79.2% accuracy, 78.1% macro-F1 and 54.1% complaint recall (optimistic, because of rule leakage; synthetic data). Before a policy flaw found in the review was fixed, the figures were 76.1%, 73.9% and 21.6%. A demonstration with synthetic data is hosted on a free cloud web service with a free PostgreSQL database.
+All 101 automated server tests, 17 Python tests and 24 automated browser tests (including an accessibility audit with zero violations) pass, with 94.0% line coverage. An AI-assisted pre-submission code review (six AI review agents, each finding re-checked by three further AI agents and then verified by the developer) confirmed 26 defects, and all of them were fixed. A load test on a single laptop with embedded PostgreSQL (PGlite) sent 5,498 webhook events, including duplicate re-deliveries. It stored all 4,672 unique DMs exactly once, with no duplicates, and passed all six correctness checks; throughput was about 103 to 180 events per second across runs (p95 latency 227 ms and 139 ms). With about 2,000 chats, the inbox loaded in 18 to 28 ms. On a synthetic test set of 380 messages, the server's classification policy reached 79.2% accuracy, 78.1% macro-F1 and 54.1% complaint recall (optimistic, because of rule leakage; synthetic data). On 131 developer-written messages with unseen phrasings the same policy fell to 39.2% macro-F1, while an offline multilingual sentence-embedding model reached 63.0%, so the deployed model generalises poorly to new wording. Before a policy flaw found in the review was fixed, the figures were 76.1%, 73.9% and 21.6%. A demonstration with synthetic data is hosted on a free cloud web service with a free PostgreSQL database.
 
 The project has clear limitations. All data is synthetic, and because the keyword rules were written after seeing all templates, both the keyword baseline and the rule-feature model behind the server policy are leaked, so their test scores are optimistic. The Instagram integration has been tested only against fakes that follow Meta's documented format, not against Meta itself. No pilot with a real business, real-message accuracy evaluation or usability study has been done yet.
 
@@ -1028,7 +1028,7 @@ On the development laptop the embedded database alone took about 300 MB at start
 
 **Configuration.** All settings are environment variables, read in one file (`config.js`). `server/.env.example` documents them. Secrets such as `IG_ACCESS_TOKEN` and `IG_APP_SECRET` are read only from the environment and are never logged.
 
-**Automated tests.** Server tests use Node's built-in `node:test` runner (`npm test`) and run against real PostgreSQL through PGlite. The test files are `stateMachine`, `flow`, `classifier`, `phase3`, `phase4`, `workspace`, `http`, `demo` and `review-fixes`. They cover idempotent webhooks, both orders of echo arrival, late webhooks, the Send API request format and error handling (using an injected fake `fetch`), login and throttling, demo seeding and refresh, and full HTTP flows including signature and security-header checks. docs/EVALUATION.md, last measured on 28 November 2026, reports 101 of 101 server tests and 11 of 11 Python tests passing, with 94.0% line coverage, 87.2% branch coverage and 89.6% function coverage.
+**Automated tests.** Server tests use Node's built-in `node:test` runner (`npm test`) and run against real PostgreSQL through PGlite. The test files are `stateMachine`, `flow`, `classifier`, `phase3`, `phase4`, `workspace`, `http`, `demo` and `review-fixes`. They cover idempotent webhooks, both orders of echo arrival, late webhooks, the Send API request format and error handling (using an injected fake `fetch`), login and throttling, demo seeding and refresh, and full HTTP flows including signature and security-header checks. docs/EVALUATION.md, last measured on 6 December 2026, reports 101 of 101 server tests and 17 of 17 Python tests passing, with 94.0% line coverage, 87.2% branch coverage and 89.6% function coverage.
 
 **AI-assisted code review.** Before submission, six AI review agents each checked one area (server logic, dashboard, security, deployment, ML pipeline and documentation). Every reported defect was given to three further AI agents instructed to disprove it, and only defects that at least two of them confirmed were kept; the developer then verified and fixed each one. Twenty-six defects were confirmed and all were fixed in one commit, most with a regression test in `review-fixes.test.js`, `demo.test.js` or the Python tests (docs/EVALUATION.md, Section 6a). The high-severity ones were demo seeding that could wipe real data, complaints losing URGENT priority, a hosted demo that could stay stale, and a dashboard that skipped the login screen when the server was unreachable on first load. Several fixes are described in the sections above.
 
@@ -1078,7 +1078,7 @@ The server suite runs with `npm test` in `server/`. The Python suite for the ano
 
 #### 6.2.1 Results
 
-`docs/EVALUATION.md` records the results from 2 December 2026 on a Windows 11 laptop with Node.js 24 and PGlite, after the defects found in the pre-submission code review had been fixed. The server suite has **101 tests, and all 101 pass**. The Python suite has **11 tests, and all 11 pass**.
+`docs/EVALUATION.md` records the results from 2 December 2026 on a Windows 11 laptop with Node.js 24 and PGlite, after the defects found in the pre-submission code review had been fixed. The server suite has **101 tests, and all 101 pass**. The Python suite has **17 tests, and all 17 pass**.
 
 Coverage was measured with Node's built-in coverage tool (`node --test --experimental-test-coverage "test/**/*.test.js"` in `server/`) on the current 101-test suite.
 
@@ -1221,6 +1221,51 @@ The most serious weakness of the model on its own is **complaint recall of 21.6 
 Because a missed complaint is the costliest error, a further policy step was tested: classify a message as a complaint whenever the model's probability of complaint reaches a threshold τc, even if another class scores higher. τc was chosen on the training data only, using the same grouped 5-fold cross-validation, by minimising 5 × missed complaints + 1 × false alarms. The 5:1 cost ratio is a stated assumption, not a measured value. The chosen value was 0.2 (cross-validated complaint recall 75.6 % and precision 93.2 % for the model alone).
 
 On the test set the step **changed no decisions**: accuracy, macro-F1 and complaint recall stayed at 79.2 %, 78.1 % and 54.1 %. All test complaints the model flags at 0.2 already match a complaint keyword. The 17 complaints still missed come from two phrasings, a package that arrived opened and a payment not yet confirmed, whose predicted probability of complaint is 0.08 to 0.11, close to a uniform guess over 11 classes. No threshold can catch them without a flood of false alarms (95 in cross-validation at 0.10). The step is kept because it costs nothing on this data and may help on real messages, but this negative result shows that complaint recall needs better features or real data, not threshold tuning. The selection procedure was changed once, from simulating the whole policy to scoring the model alone, before any test result with the step was computed; `ml/reports/phase2_evaluation.md` reports both.
+
+#### 6.5.6 Uncertainty, Calibration and Ablation
+
+The single-number results above hide how uncertain they are. `ml/analysis.py` adds four checks; all are reproducible with fixed seeds, and nothing is tuned on the test set.
+
+**Confidence intervals.** 95 % bootstrap intervals were computed by resampling whole templates (2,000 resamples), because rows generated from one template are correlated. The test set contains only 50 templates and just 5 complaint templates, so the intervals are wide.
+
+**Table 6.9. Test results with 95 % template-bootstrap intervals (synthetic, 380 rows)**
+
+| System | Accuracy | Macro-F1 | Complaint recall |
+| --- | --- | --- | --- |
+| Server policy | 79.2 % \[69.9, 88.2\] | 78.1 % \[67.1, 87.5\] | 54.1 % \[10.5, 100.0\] |
+| Model alone (most probable class) | 75.3 % \[66.0, 84.1\] | 73.3 % \[62.4, 82.8\] | 21.6 % \[0.0, 58.5\] |
+| Keyword baseline (leaked) | 76.6 % \[67.3, 85.2\] | 79.0 % \[67.4, 87.3\] | 54.1 % \[10.5, 100.0\] |
+
+On paired resamples the policy beats the model alone (macro-F1 +4.8 points, interval +0.8 to +10.2), but its difference from the keyword baseline (−0.9 points, interval −7.0 to +6.7) includes zero: this test set cannot tell the policy and the leaked rules apart.
+
+**Calibration.** The expected calibration error is 0.303 and the Brier score 0.454 (a uniform guess scores 0.909). The model is under-confident: in the 0.2–0.3 confidence bin, for example, 56.8 % of answers are correct. The 0.3 threshold therefore works as a ranking cut-off (86.1 % precision on test, interval 77.2–93.8 %), but the probabilities should not be shown to agents as percentages.
+
+**Ablation.** Grouped cross-validation on the training data shows how much the model depends on the keyword-rule features: word n-grams alone reach 38.2 ± 10.9 % macro-F1, rule features alone 82.9 ± 9.8 %, and both together (the deployed model) 79.0 ± 11.4 %. Removing the rule features costs about 41 points. Because the rules were written after seeing all templates, **the deployed model's synthetic-data performance comes mostly from leaked rules**, not from what it learned from text.
+
+**Learning curve.** Macro-F1 still rises between 80 % and 100 % of the training templates (+3.4 points for the deployed features), so more varied data, especially new phrasings, should still help.
+
+#### 6.5.7 Robustness to Unseen Phrasings and a Semantic Baseline
+
+To test generalisation beyond the generator's templates, a **challenge set** of 131 messages (27 complaints) was written by the developer: typos, Hinglish in Latin script, emojis, very short messages and complaints that avoid every complaint keyword. No row matches a training or test row after normalisation. It is used only for evaluation, never for training or tuning. Because one person wrote it after seeing the model's failure modes, it is a stress test, not an unbiased estimate.
+
+A **sentence-embedding baseline** was also evaluated offline: the multilingual model paraphrase-multilingual-MiniLM-L12-v2 encodes each message, and logistic regression classifies the embedding. Its regularisation constant, confidence threshold and complaint threshold were chosen on the training data only, with the same grouped cross-validation. A combined model concatenates the embedding with the deployed TF-IDF and rule features.
+
+**Table 6.10. Synthetic test set versus challenge set (macro-F1, complaint recall)**
+
+| Approach | Test macro-F1 | Test complaint recall | Challenge macro-F1 | Challenge complaint recall |
+| --- | --- | --- | --- | --- |
+| Keyword rules alone | 79.0 % | 54.1 % | 27.0 % | 0.0 % |
+| Deployed model alone | 73.3 % | 21.6 % | 40.7 % | 18.5 % |
+| Embedding model alone | 65.7 % | 27.0 % | 61.1 % | 48.1 % |
+| Server policy, deployed model | 78.1 % | 54.1 % | 39.2 % | 22.2 % |
+| Server policy, embedding model | 78.2 % | 56.8 % | 63.0 % | 51.9 % |
+| Server policy, combined model | 78.8 % | 56.8 % | 60.1 % | 59.3 % |
+
+The results separate clearly. On the synthetic test set all three policies are roughly tied, because the leaked rules dominate. On unseen phrasings the deployed model collapses (39.2 % macro-F1, 22.2 % complaint recall), while the embedding model keeps 63.0 % macro-F1 and catches about half of the complaints, including 9 of the 21 that the deployed policy misses. Without rules, the embedding model also beats bag-of-words in cross-validation (64.2 % against 50.3 %).
+
+The embedding model is not deployed. It needs about 1.2 GB of memory with PyTorch, against the 512 MB of the free hosting plan, and its 458 MB of weights would need converting to a quantised ONNX model (about 112 MB at int8, by parameter count) and re-evaluating before it could run in the Node server. Agent label corrections can already be folded into training with `python ml/train.py --corrections <csv>`, which keeps the test and challenge sets untouched and does not replace the deployed model unless `--export` is given.
+
+These findings change the conclusion about the classifier. The earlier synthetic-data scores overstate what the deployed model learned; a semantic model generalises much better to new wording on this data. Whether that holds on real customer messages remains untested.
 
 ### 6.6 Defects Found and Fixed
 
@@ -1426,7 +1471,7 @@ The work was delivered in four phases. Phase 1 built the inbox, the lifecycle st
 
 The evaluation recorded in `docs/EVALUATION.md` supports the following conclusions about the system as built:
 
-- All 101 automated server tests, all 11 Python tests and all 24 automated browser tests pass, and the accessibility audit finds no violations in nine states. Coverage is 94.0 % of lines, 87.2 % of branches and 89.6 % of functions.
+- All 101 automated server tests, all 17 Python tests and all 24 automated browser tests pass, and the accessibility audit finds no violations in nine states. Coverage is 94.0 % of lines, 87.2 % of branches and 89.6 % of functions.
 - In the load test (5,498 webhook events from 1,500 customers), all six correctness checks passed: every unique message was stored exactly once, no duplicates were created, and no unanswered conversation was hidden from the "To reply" view. Under steady load (20 concurrent deliveries, one laptop) the latest run processed about 180 events per second with a 95th-percentile latency of 139 ms; an earlier run on the same laptop reached about 103 events per second (p95 227 ms). Speed varies between runs on a laptop, but both figures are far above the rate implied by 500 messages a day.
 - The security checks found no open issues after two fixes: security headers were added, and `%` and `_` are now escaped in search. The checks (signature, login, cross-site, injection, header and dependency checks) cover several risk categories also listed in the OWASP Top 10 \[11\].
 - An AI-assisted pre-submission code review (six review areas, with each reported defect re-checked by three further AI agents) confirmed 26 defects, including a demo-mode setting that could wipe real data and a classification policy that let a low-confidence model override a complaint keyword. All 26 were fixed, most with a regression test.
@@ -1441,6 +1486,8 @@ The results do not show that the tool helps a real business. All data used so fa
 The first items below close the gaps listed under "Not yet evaluated" in `docs/EVALUATION.md`. The later items address the "Known limitations" in `README.md` (inline webhook processing, polling, in-memory state, manual token refresh and command-line agent management). The final item, LLM-drafted replies, is this report's own proposal.
 
 Ready-to-run instruments now exist for the two human studies. `docs/validation/` holds a 12-question seller survey, an interview guide and a summary script, with the thresholds that would count as evidence that the problem is common fixed in advance; it is meant for sellers other than the one who first described the problem. `docs/usability/` holds a facilitator script, seven timed tasks, the SUS questionnaire and a scoring script. Both are also available as a hosted form that stores anonymous answers for scoring. Neither study has been run yet.
+
+The most promising technical step for the classifier is to deploy the semantic model evaluated in Section 6.5.7: convert the multilingual embedding model to a quantised ONNX file, run it in the Node server with an ONNX runtime, re-check its accuracy and memory use after quantisation, and keep the keyword step for complaints as a safety net.
 
 #### 8.2.1 Real-data evaluation and retraining with an agreement study
 
@@ -1587,12 +1634,12 @@ The password is generated by the script and not typed on the command line, so it
 
 ```bash
 npm test                         # 101 automated server tests
-npm run test:ml                  # 11 Python tests for the ML data tools
+npm run test:ml                  # 17 Python tests for the ML data tools
 npm run loadtest                 # 5,000+ DMs: nothing lost or duplicated, timings
 npm run demo:reset               # fresh, realistic demo inbox (server stopped)
 ```
 
-`docs/EVALUATION.md` reports 101 of 101 server tests passing (94.0 % line, 87.2 % branch and 89.6 % function coverage), 24 of 24 browser tests passing, 11 of 11 Python tests passing, and all 6 load-test checks passing over 5,498 webhook events from 1,500 customers. The load-test speed varies between runs on the same laptop: the latest run handled about 180 events per second (p95 139 ms) and an earlier run about 103 events per second (p95 227 ms). These tests include regression tests for the 26 defects found and fixed in the pre-submission code review.
+`docs/EVALUATION.md` reports 101 of 101 server tests passing (94.0 % line, 87.2 % branch and 89.6 % function coverage), 24 of 24 browser tests passing, 17 of 17 Python tests passing, and all 6 load-test checks passing over 5,498 webhook events from 1,500 customers. The load-test speed varies between runs on the same laptop: the latest run handled about 180 events per second (p95 139 ms) and an earlier run about 103 events per second (p95 227 ms). These tests include regression tests for the 26 defects found and fixed in the pre-submission code review.
 
 #### A.5 Simulator options
 

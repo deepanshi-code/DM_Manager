@@ -2,11 +2,16 @@
 
 Sorts each customer DM into one of 11 intents (price, size, COD/shipping, complaint, spam, …). Label definitions and tie-break rules: [LABELS.md](LABELS.md).
 
+> **About `data/challenge.csv` (131 messages, column `source` = "developer-written challenge set").** It was written by the developer **after seeing the model's known failure modes** (typos, Hinglish in Latin script, emojis, very short and multi-intent messages labelled by their primary intent per LABELS.md, and complaints phrased without the complaint keywords). It is used **only for evaluation**, never for training or tuning (`--corrections` also drops any correction that matches a challenge row). It is therefore a **stress test, not an unbiased estimate** of real-world accuracy. No row matches a train/test row after normalisation (checked by `analysis.py` on every run).
+
 ```bash
 pip install -r ml/requirements.txt
 python ml/generate_dataset.py     # synthetic data, split by template
 python ml/train.py                # train + evaluate + export the model to the server
 python ml/train.py --real ml/data/real/labelled.csv   # once you have real labels
+python ml/analysis.py             # CIs, calibration, ablation, learning curve, challenge set -> reports/analysis.md (~1 min; read-only)
+python ml/train.py --corrections corrections.csv          # retrain with agent corrections -> reports/corrections_retrain.md
+python ml/train.py --corrections corrections.csv --export # ...and overwrite model.json + parity fixture
 ```
 
 Tools for real data (full workflow: [data/real/README.md](data/real/README.md)):
@@ -14,13 +19,22 @@ Tools for real data (full workflow: [data/real/README.md](data/real/README.md)):
 python ml/anonymize.py raw.csv -o ml/data/real/anonymised.csv        # mask phone/email/UPI/handles/order IDs (add --names names.txt to mask known names; review rows flagged needs_review)
 python ml/agreement.py sheet ml/data/real/anonymised.csv -n 50 -o ml/data/real/sheet.csv
 python ml/agreement.py score ml/data/real/sheet.csv                   # % agreement + Cohen's kappa
-npm run test:ml                                                       # 11 tests for these tools (python -m unittest discover -s ml/tests)
+npm run test:ml                                                       # 17 tests: these tools + the corrections merge (python -m unittest discover -s ml/tests)
 ```
 
 `train.py` writes:
 - `server/src/classifier/model.json`: the model the Node server runs (no Python at runtime)
 - `server/test/fixtures/classifier_parity.json`: lets the JS tests check that Node gives the same probabilities as Python
 - `ml/reports/phase2_evaluation.md`: the full evaluation, including the confusion matrix and error analysis
+
+`analysis.py` changes nothing it does not own: it refits the deployed configuration (read from model.json), checks that it reproduces the parity-fixture probabilities, and writes `ml/reports/analysis.md`: 95% bootstrap CIs that resample whole templates (rows from one template are near-copies, so a row bootstrap would be too narrow), calibration (reliability table, ECE, Brier), a grouped-CV ablation of word vs keyword-rule features, a grouped-CV learning curve over the share of training templates, and the challenge-set results. Seeds are fixed, so re-running gives the same numbers.
+
+## Retraining from agent corrections
+1. Export `GET /api/labels.csv?corrected=1` (columns `id,text,intent,predicted,confidence,source,corrected,sent_at`) and **anonymise** it (`python ml/anonymize.py`).
+2. `python ml/train.py --corrections that.csv` merges the corrected rows into **training only** (`ml/corrections.py`): the label is the `corrected` column (rows without a human correction are skipped), unknown labels are skipped, texts are compared after the model's normalisation, rows matching a **test or challenge** text are dropped (corrections never enter an evaluation set), duplicates of training rows are dropped (label conflicts are listed, the training label is kept), and copies inside the file that disagree are dropped. It refits the deployed configuration and writes before/after metrics on the unchanged test set and the challenge set to `ml/reports/corrections_retrain.md`. **model.json is not touched.**
+3. Add `--export` to re-run the full pipeline (grouped-CV selection of features, C, threshold and τ_c) on the merged training data and overwrite `model.json` and the parity fixture; then run `npm test`.
+
+`ml/tests/fixtures/corrections_example.csv` is an invented example in the server's format, for trying the command. It was written by the same developer as the challenge set, so its challenge-set "gains" are not evidence.
 
 ## Method in one paragraph
 TF-IDF features (words, word pairs, and optionally character n-grams), plus "keyword rule matched" features, feed a logistic regression. The feature set and regularisation strength C are chosen by **5-fold cross-validation grouped by template, on training data only**. The confidence threshold is chosen from cross-validated training predictions (the lowest threshold with ≥ 90% precision). The test set is used **once**, for reporting. The server applies this policy: a matching complaint keyword always wins (a missed complaint loses URGENT priority); then, if the model's P(complaint) ≥ τ_c, label it a complaint even when another class is more probable; otherwise use the model if it's confident, otherwise the keyword rule, otherwise the model's guess flagged as low confidence. The same policy is implemented in `ml/train.py` (`policy_decide`) and in `server/src/classifier/index.js`, so the report measures what the server runs.

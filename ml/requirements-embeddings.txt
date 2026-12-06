@@ -1,0 +1,13 @@
+# Optional: only for the offline embedding baseline (python ml/embedding_baseline.py).
+# Not needed by the Node server or by ml/train.py. Versions are the ones actually installed and tested.
+# CPU-only PyTorch wheel index (about 0.5 GB installed instead of several GB for CUDA builds).
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch==2.15.0+cpu
+sentence-transformers==6.3.0
+transformers==5.26.0
+tokenizers==0.23.3
+huggingface-hub==2.6.0
+safetensors==0.8.0
+scipy==1.17.1
+psutil==7.1.0

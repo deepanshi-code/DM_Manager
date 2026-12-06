@@ -2,6 +2,9 @@
 
     python ml/train.py                        # synthetic train/test
     python ml/train.py --real ml/data/real/labelled.csv   # also evaluate on real messages
+    python ml/train.py --corrections corrections.csv      # add agent corrections to TRAIN, report before/after
+                                                          # (writes ml/reports only; add --export to overwrite
+                                                          #  model.json + parity fixture with the retrained model)
 
 Steps
   1. Keyword baseline   : evaluate the hand-written rules (the number to beat).
@@ -172,9 +175,23 @@ def main():
     parser.add_argument("--train", default=ROOT / "data" / "synthetic_train.csv", type=Path)
     parser.add_argument("--test", default=ROOT / "data" / "synthetic_test.csv", type=Path)
     parser.add_argument("--real", type=Path, help="optional CSV (text,intent) of real, anonymised messages")
+    parser.add_argument("--corrections", type=Path,
+                        help="anonymised CSV from GET /api/labels.csv?corrected=1; merged into TRAIN only "
+                             "(see ml/corrections.py). Without --export only ml/reports/corrections_retrain.md is written")
+    parser.add_argument("--export", action="store_true",
+                        help="with --corrections: also re-run the full pipeline on the merged training data and "
+                             "overwrite model.json + the parity fixture (plain runs always export, as before)")
     args = parser.parse_args()
 
     train, test = load(args.train), load(args.test)
+    data_source = "synthetic"
+    if args.corrections:
+        import analysis  # local import: analysis.py imports this module
+        train, stats = analysis.corrections_report(args.corrections, train, test, export_requested=args.export)
+        if not args.export:
+            print("--export not given: model.json and the parity fixture were NOT changed.")
+            return
+        data_source = f"synthetic + {stats['added']} agent corrections"
     X_train = [r["text"] for r in train]
     y_train = np.array([r["intent"] for r in train])
     groups = [r["template_id"] for r in train]
@@ -308,7 +325,7 @@ def main():
         "format": "tfidf-logreg-v1",
         "trained_at": trained_at,
         "sklearn_version": sklearn.__version__,
-        "data": {"train_rows": len(train), "test_rows": len(test), "source": "synthetic"},
+        "data": {"train_rows": len(train), "test_rows": len(test), "source": data_source},
         "analyzer": best_analyzer,
         "hyperparameters": {"C": best_c, "sublinear_tf": True, "min_df": 2, "class_weight": "balanced"},
         "threshold": threshold,

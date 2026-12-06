@@ -12,7 +12,7 @@
 
 > **Live demo** (synthetic data, no login): https://dm-manager-pfwi.onrender.com (dashboard at `/app`). Code: https://github.com/deepanshi-code/DM_Manager.
 >
-> Testing and evaluation results (coverage, load test, security checks, AI-assisted code review, what's not yet evaluated): [docs/EVALUATION.md](docs/EVALUATION.md). In short: 101/101 server tests, 11/11 Python tests and 24/24 browser tests pass (including an axe accessibility audit with 0 violations); coverage is 94.0% of lines (87.2% branches, 89.6% functions); the load test (5,498 webhook events) passes all 6 correctness checks, at 103–180 events/s across laptop runs (p95 latency 139 ms in the latest run, 227 ms in an earlier one); an AI-assisted pre-submission code review (6 AI review agents, each finding re-checked by 3 more) confirmed 26 defects, all fixed.
+> Testing and evaluation results (coverage, load test, security checks, AI-assisted code review, what's not yet evaluated): [docs/EVALUATION.md](docs/EVALUATION.md). In short: 101/101 server tests, 17/17 Python tests and 24/24 browser tests pass (including an axe accessibility audit with 0 violations); coverage is 94.0% of lines (87.2% branches, 89.6% functions); the load test (5,498 webhook events) passes all 6 correctness checks, at 103–180 events/s across laptop runs (p95 latency 139 ms in the latest run, 227 ms in an earlier one); an AI-assisted pre-submission code review (6 AI review agents, each finding re-checked by 3 more) confirmed 26 defects, all fixed.
 >
 > Also: [how it compares with Instagram, Meta Business Suite and Zendesk](docs/COMPARISON.md) · [privacy, retention and erasure](docs/PRIVACY.md) · [accessibility audit](docs/ACCESSIBILITY.md) · [usability-study kit](docs/usability/README.md) · [seller survey kit](docs/validation/README.md).
 >
@@ -33,7 +33,7 @@ npm run simulate                 # replay synthetic DMs (third terminal)
 npm test                         # 101 automated server tests
 npm run test:e2e                 # 24 browser tests in Microsoft Edge: flows + accessibility audit
 npm run erase -- @handle --dry-run  # privacy: show what erasing one customer would delete
-npm run test:ml                  # 11 Python tests (anonymiser, agreement tools)
+npm run test:ml                  # 17 Python tests (anonymiser, agreement tools)
 npm run loadtest                 # 5,498 webhook events (4,672 unique DMs): nothing lost or duplicated, timings
 npm run demo:reset               # fresh, realistic demo inbox (server stopped)
 ```
