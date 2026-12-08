@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 const num = (value, fallback) => (value === undefined || value === '' ? fallback : Number(value));
 
 export const config = {
@@ -34,6 +36,11 @@ export const config = {
   // Serve the built dashboard (client/dist) from this server, so one service runs everything.
   serveClient: (process.env.SERVE_CLIENT || '').toLowerCase() === 'true',
   databaseUrl: process.env.DATABASE_URL || '',
+  // Intent classifier: "tfidf" (default, model.json) or "embedding" (int8 ONNX sentence embeddings; needs
+  // `npm run model:fetch` first). If the embedding model cannot be loaded the server falls back to tfidf.
+  classifier: (process.env.CLASSIFIER || 'tfidf').toLowerCase(),
+  classifierModelDir: process.env.CLASSIFIER_MODEL_DIR
+    || fileURLToPath(new URL('../.models/paraphrase-multilingual-MiniLM-L12-v2', import.meta.url)),
   // Privacy: blank the text of RESOLVED chats with no activity for this many days. 0 = keep forever.
   retentionDays: num(process.env.RETENTION_DAYS, 0),
 };

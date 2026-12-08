@@ -11,11 +11,14 @@
     "agent": "node --env-file-if-exists=.env scripts/agent.js",
     "erase": "node --env-file-if-exists=.env scripts/erase.js",
     "demo:reset": "node --env-file-if-exists=.env scripts/demo-reset.js",
-    "loadtest": "node scripts/loadtest.js"
+    "loadtest": "node scripts/loadtest.js",
+    "model:fetch": "node --env-file-if-exists=.env scripts/fetch-model.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.15",
+    "@huggingface/transformers": "4.3.2",
     "express": "^5.3.0",
+    "onnxruntime-node": "1.30.0",
     "pg": "^8.23.1"
   }
 }

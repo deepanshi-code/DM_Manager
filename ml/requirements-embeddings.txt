@@ -11,3 +11,4 @@ huggingface-hub==2.6.0
 safetensors==0.8.0
 scipy==1.17.1
 psutil==7.1.0
+onnxruntime==1.32.0  # ml/export_embedding.py only (int8 ONNX check + head export)

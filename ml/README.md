@@ -59,5 +59,32 @@ What these numbers show, and what they don't:
 
 ## How to improve it (in order of value)
 1. **Real data.** Agents correct labels in the dashboard, and corrections are stored next to the prediction, so the model's mistakes stay measurable. Export with `GET /api/labels.csv?corrected=1`, **anonymise** it, save it as `ml/data/real/labelled.csv`, then retrain and evaluate with `--real`.
-2. **Pretrained multilingual sentence embeddings** (a small transformer) instead of TF-IDF. These generalise to synonyms such as damaged, torn and broken without needing examples of each.
+2. **Pretrained multilingual sentence embeddings** (a small transformer) instead of TF-IDF. These generalise to synonyms such as damaged, torn and broken without needing examples of each. Built into the server behind a flag but **not deployed**; see below.
 3. **Cost-aware decisions for complaints** (implemented, re-tune on real data). τ_c minimises 5 × missed complaints + 1 × false alarms on grouped-CV training predictions of the model; it came out at 0.2. On the synthetic test set it changes no decision: every test complaint with P(complaint) ≥ 0.2 already matches a complaint keyword, and the 17 still missed have P(complaint) 0.08–0.11, i.e. no signal. The 5:1 cost ratio is an assumption. Details: [reports/phase2_evaluation.md](reports/phase2_evaluation.md).
+
+## Embedding classifier in the server (`CLASSIFIER=embedding`, not deployed)
+
+The Node server can run `paraphrase-multilingual-MiniLM-L12-v2` itself, but the hosted demo and the default stay on TF-IDF because the model failed two of its four go/no-go gates.
+
+```bash
+pip install -r ml/requirements-embeddings.txt
+python ml/export_embedding.py   # Gate A + writes server/src/classifier/embedding_head.json,
+                                # server/test/fixtures/embedding_parity.json, reports/embedding_deploy.md
+npm run model:fetch             # downloads the pinned model files into server/.models/ (git-ignored), checks SHA-256
+CLASSIFIER=embedding npm start  # or set it in server/.env; CLASSIFIER_MODEL_DIR overrides the folder
+```
+
+- **Model file.** Nothing is converted or uploaded by us. The model's own Hugging Face repo publishes int8 ONNX exports. We use `onnx/model_quint8_avx2.onnx` (113 MB, revision `e8f8c211226b894fcb81acc59f3b34ba3efd5f42`). File hashes are stored in `embedding_head.json`. The signed `model_qint8_avx512_vnni.onnx` gave lower cosine similarity on this AVX2 laptop (mean 0.969, min 0.725), so it is not used.
+- **Inference** (`server/src/classifier/embedding.js`). `@huggingface/transformers` provides the tokenizer and `onnxruntime-node` runs the model. The server embeds one text at a time, because dynamic int8 quantisation scales by tensor and padding would change results. Input is truncated to 128 tokens, then mean-pooled and L2-normalised to match sentence-transformers. The head is logistic regression, and the policy is the same as TF-IDF: complaint keyword → τ_c → confident model → rules → model guess. If files are missing or have the wrong hash, the server logs the problem and uses TF-IDF.
+- **Head.** It is retrained on the int8 embeddings using the same steps as `embedding_baseline.py`. C, the threshold and τ_c are chosen on TRAIN only with template-grouped CV, giving C = 1, threshold 0.4 and τ_c 0.24.
+- **Parity.** Across 60 texts, Node and Python differ by at most 5.5e-8 in embeddings and 7.1e-8 in probabilities, and all 60 decisions match (`server/test/embedding.test.js`). This test is skipped if the model has not been fetched.
+
+| Gate | Criterion | Measured | |
+|---|---|---|---|
+| A1 | mean cosine(int8, PyTorch) ≥ 0.98 | 0.9927 (min 0.9321) | pass |
+| A2 test | policy + τ_c macro-F1 within 2 pts of 78.2 % | 78.17 % | pass |
+| A2 challenge | policy + τ_c macro-F1 within 3 pts of 63.0 % | 59.96 % | **fail** |
+| B | peak RSS ≤ 400 MB, run like Render (`--max-old-space-size=192`, PGlite) | 614 MB after start, 601 MB after 500 DMs, peak 1,041 MB | **fail** |
+
+Gate B details: the same TF-IDF server uses 271 MB after start, so the embedding model adds about 340 MB. Its JavaScript tokenizer alone uses about 270 MB RSS and 157 MB of the 192 MB heap cap. Per-message classify() latency is 8.4 ms median and 14.5 ms p95, and cold start is 13.5 s versus 10.0 s. Full numbers are in `docs/EVALUATION.md` §4. **To switch back:** use `CLASSIFIER=tfidf` or leave it unset (the default).
+

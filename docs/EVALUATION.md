@@ -8,13 +8,13 @@ Node.js 24, embedded PostgreSQL (PGlite).
 
 | Area | Method | Result |
 |---|---|---|
-| Server logic and API | 101 automated tests (`npm test`) | **101 / 101 pass** |
+| Server logic and API | 108 automated tests (`npm test`) | **108 / 108 pass** (2 embedding parity tests skip without the downloaded model) |
 | Code coverage | Node's built-in coverage | **94.0 % of lines**, 87.2 % of branches, 89.6 % of functions |
 | ML tools | 17 Python tests (`npm run test:ml`) | **17 / 17 pass** |
 | Correctness under load | 5,498 webhook events, 1,500 customers (`npm run loadtest`) | **All 6 checks pass**: nothing lost, nothing duplicated |
 | Speed under load | Same run | 100–180 webhook events/s across runs; inbox loads in under 30 ms with ~2,000 chats |
 | Security | Signature, login, cross-site, injection, header and dependency checks | **No issues open**; fixed during testing (§5, §6) |
-| Classifier robustness | Bootstrap intervals, calibration, ablation, 131-message challenge set, embedding baseline (§4) | Deployed model generalises poorly to new wording (39.2 % macro-F1); embedding model 63.0 % |
+| Classifier robustness | Bootstrap intervals, calibration, ablation, 131-message challenge set, embedding baseline (§4) | Deployed model generalises poorly to new wording (39.2 % macro-F1); embedding model 63.0 % (int8 in Node 60.0 %, built behind a flag, not deployed: failed its memory and challenge gates, §4) |
 | Classifier | Retrained from scratch (`python ml/train.py`) | **Reproducible**; complaint recall of the deployed policy raised from 21.6 % to 54.1 % (§4) |
 | User interface | 24 automated browser tests in Microsoft Edge (`npm run test:e2e`): 9 flow tests and 15 accessibility/keyboard checks, plus a manual walkthrough | **24 / 24 pass** (§6b) |
 | Accessibility | axe-core 4.14.1, WCAG 2.0/2.1 A and AA rules, 9 states incl. dark mode and phone width | **165 failing elements → 0**, no rules suppressed ([ACCESSIBILITY.md](ACCESSIBILITY.md)) |
@@ -24,7 +24,7 @@ Node.js 24, embedded PostgreSQL (PGlite).
 ## 2. Automated tests
 
 ```bash
-npm test          # 101 server tests
+npm test          # 108 server tests
 npm run test:e2e  # 9 browser tests (Playwright + Microsoft Edge) (node:test, real PostgreSQL via PGlite)
 npm run test:ml   # 17 Python tests for the anonymiser and agreement tools
 ```
@@ -34,6 +34,7 @@ npm run test:ml   # 17 Python tests for the anonymiser and agreement tools
 | `stateMachine.test.js` | lifecycle rules | allowed status changes, overdue and 24-hour window maths |
 | `flow.test.js` | Phase 1–2 behaviour | idempotent webhooks, reply timer, ordering, intent and priority, Undo |
 | `classifier.test.js` | model in Node | JS output matches Python probabilities (< 1e-4), rule fallbacks |
+| `embedding.test.js` | optional embedding model | Node int8 embeddings, probabilities and decisions match Python (< 1e-3; skipped without `npm run model:fetch`), fallback to TF-IDF on missing/corrupt files, CLASSIFIER flag |
 | `phase3.test.js` | saved replies | suggestions by type, usage and edit tracking, validation, team stats |
 | `phase4.test.js` | Instagram + login | Send API request shape and errors, echoes (both arrival orders), username lookup, login, sessions, throttling |
 | `workspace.test.js` | team features | notes, reminders (rules and auto-clear), order numbers, presence, Mine, bulk actions, report |
@@ -132,8 +133,35 @@ with new phrasings, evaluation only; `python ml/embedding_baseline.py` →
 macro-F1 and 22.2 % complaint recall. A multilingual sentence-embedding model
 (paraphrase-multilingual-MiniLM-L12-v2 + logistic regression, settings chosen on train only)
 reaches 63.0 % and 51.9 % with the same policy, while tying on the synthetic test set (78.2 %).
-It is not deployed: it needs about 1.2 GB of memory against the 512 MB hosting plan. Agent
-corrections can be folded into training with `python ml/train.py --corrections <csv>`.
+Agent corrections can be folded into training with `python ml/train.py --corrections <csv>`.
+
+**Embedding classifier in the Node server: built, behind a flag, NOT deployed (8 Dec 2026).**
+The server can now run the embedding model itself (`CLASSIFIER=embedding`; default and hosted demo:
+`CLASSIFIER=tfidf`). It uses the int8 ONNX file published in the model's own Hugging Face repo
+(`onnx/model_quint8_avx2.onnx`, 113 MB, pinned revision `e8f8c21`, SHA-256 checked by
+`npm run model:fetch` and again at load), sentence-transformers' mean pooling + L2 normalisation, and a
+logistic-regression head retrained on the int8 embeddings (`python ml/export_embedding.py` →
+`server/src/classifier/embedding_head.json`, `ml/reports/embedding_deploy.md`). If the model cannot be
+loaded the server logs why and falls back to TF-IDF. Two go/no-go gates were set in advance:
+
+| Gate | Criterion | Measured | Verdict |
+|---|---|---|---|
+| A1 int8 fidelity | mean cosine(int8, PyTorch) ≥ 0.98 over train/test/challenge (1,468 texts) | mean 0.9927, min 0.9321 | pass |
+| A2 test accuracy | policy + τ_c macro-F1 ≥ 78.2 − 2 = 76.2 % | 78.17 % | pass |
+| A2 challenge accuracy | policy + τ_c macro-F1 ≥ 63.0 − 3 = 60.0 % | **59.96 %** (complaint recall 51.9 %, precision 82.4 %) | **fail** (by 0.04 points) |
+| B memory | peak RSS ≤ 400 MB, server as on Render (`--max-old-space-size=192`, PGlite, demo seed) | after start 614 MB, after 500 DMs 601 MB, peak working set 1,041 MB | **fail** |
+
+Gate B context (Windows laptop, working set ≈ RSS, so Linux numbers will differ somewhat): the same
+server with TF-IDF measures 271 MB after start (peak 1,044 MB, from PGlite start-up, not the
+classifier), so the embedding model adds ~340 MB. Classifier alone, in-process: RSS 54 → 486 MB after
+loading (peak 572 MB), 401 MB after 500 messages; the JavaScript tokenizer for the 250k-token vocabulary
+alone takes ~270 MB RSS and 157 MB of the 192 MB heap cap, leaving the server almost no heap.
+Turning off onnxruntime's memory arena or graph optimisation changed nothing measurable. Latency:
+classify() median 8.4 ms, p95 14.5 ms (TF-IDF 0.06 / 0.18 ms); webhook round trip median 21.3 ms,
+p95 37.6 ms (TF-IDF 9.0 / 12.4 ms); cold start 13.5 s vs 10.0 s, of which model load 2.4–3.2 s.
+Node ↔ Python parity on 60 texts: max |Δ| 5.5e-8 (embeddings) and 7.1e-8 (probabilities), 60/60
+identical decisions. **Decision: not deployed** (`render.yaml` unchanged). Switching back is
+`CLASSIFIER=tfidf` or leaving CLASSIFIER unset.
 
 ## 5. Security checks
 

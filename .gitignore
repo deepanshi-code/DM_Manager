@@ -10,3 +10,5 @@ ml/data/real/*
 playwright-report/
 test-results/
 ml/.cache/
+# Embedding classifier model files (npm run model:fetch); ~120 MB, never commit
+server/.models/

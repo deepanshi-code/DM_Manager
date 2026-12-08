@@ -122,7 +122,7 @@ export async function ingestInbound({ igUserId, username, mid, text, timestamp }
     throw new HttpError(400, 'igUserId, mid and text are required');
   }
   const ts = new Date(timestamp ?? Date.now()).toISOString();
-  const prediction = classify(text); // pure CPU, ~0.1 ms; done outside the transaction
+  const prediction = await classify(text); // CPU only (TF-IDF ~0.1 ms, embedding tens of ms); outside the transaction
 
   return getDb().tx(async (q) => {
     const contact = (
@@ -486,7 +486,7 @@ export async function backfillIntents() {
   );
   const touched = new Set();
   for (const m of rows) {
-    const p = classify(m.body);
+    const p = await classify(m.body);
     await db.query(
       `UPDATE messages SET intent = $2, intent_confidence = $3, intent_source = $4, intent_low_confidence = $5
         WHERE id = $1`,

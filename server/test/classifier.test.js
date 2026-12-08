@@ -1,15 +1,19 @@
-import { test } from 'node:test';
+import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, decide, predictProba, modelInfo } from '../src/classifier/index.js';
+import { classify, decide, initClassifier, predictProba, modelInfo } from '../src/classifier/index.js';
 import { keywordIntent, preprocess, tokens } from '../src/classifier/features.js';
 import { conversationIntent, isChasing, priorityFor } from '../src/intents.js';
 
 const parity = JSON.parse(readFileSync(new URL('./fixtures/classifier_parity.json', import.meta.url), 'utf8'));
 
-test('model loads', () => {
+// These tests are about the TF-IDF model, whatever CLASSIFIER the shell has set (embedding: embedding.test.js).
+before(() => initClassifier({ kind: 'tfidf' }));
+
+test('model loads (default backend: TF-IDF)', () => {
   const info = modelInfo();
   assert.equal(info.available, true, info.error);
+  assert.equal(info.backend, 'tfidf');
   assert.deepEqual(info.classes, parity.classes);
 });
 
@@ -32,7 +36,7 @@ test('model.json carries the complaint cut-off tau_c chosen in ml/train.py', () 
   assert.equal(info.threshold, parity.threshold);
 });
 
-test('classify() matches Python policy_decide on real messages (parity)', () => {
+test('classify() matches Python policy_decide on real messages (parity)', async () => {
   const kc = parity.classes.indexOf('complaint');
   let checked = 0;
   for (const sample of parity.samples) {
@@ -40,7 +44,7 @@ test('classify() matches Python policy_decide on real messages (parity)', () => 
     // where rounding could legitimately flip the decision.
     const near = (p, t) => t != null && Math.abs(p - t) < 1e-4;
     if (near(Math.max(...sample.proba), parity.threshold) || near(sample.proba[kc], parity.complaint_threshold)) continue;
-    const r = classify(sample.text);
+    const r = await classify(sample.text);
     assert.deepEqual(
       { intent: r.intent, source: r.source, lowConfidence: r.lowConfidence },
       sample.policy,
@@ -86,14 +90,14 @@ test('keyword rules: first matching rule wins', () => {
   assert.equal(keywordIntent('qwerty'), null);
 });
 
-test('classify always returns a label with its source', () => {
+test('classify always returns a label with its source', async () => {
   for (const text of ['price?', 'order 12345 kab aayega', 'asdfgh', '']) {
-    const r = classify(text);
+    const r = await classify(text);
     assert.ok(typeof r.intent === 'string' && r.intent.length > 0);
     assert.ok(['model', 'rules', 'none'].includes(r.source));
     assert.equal(typeof r.lowConfidence, 'boolean');
   }
-  assert.equal(classify('price?').intent, 'price');
+  assert.equal((await classify('price?')).intent, 'price');
 });
 
 test('an unanswered complaint stays the conversation topic', () => {

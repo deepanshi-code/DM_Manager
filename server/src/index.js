@@ -3,7 +3,7 @@ import { initDb } from './db.js';
 import { createApp } from './app.js';
 import { startScheduler } from './scheduler.js';
 import { backfillIntents } from './services/conversations.js';
-import { modelInfo } from './classifier/index.js';
+import { initClassifier } from './classifier/index.js';
 import { listAgents } from './auth.js';
 import { seedSavedReplies } from './services/savedReplies.js';
 import { refreshDemoIfStale } from './demo.js';
@@ -32,6 +32,16 @@ if (config.auth && (await listAgents()).length === 0) {
   console.warn('[auth] Login is on but no agent accounts exist. Stop the server and run:  npm run agent -- add <name>');
 }
 
+// Load the classifier before anything classifies (demo seed, backfill). Never fails: see initClassifier().
+const clfStarted = Date.now();
+const clf = await initClassifier();
+console.log(clf.backend === 'embedding'
+  ? `[classifier] embedding model ${clf.model} loaded in ${Date.now() - clfStarted} ms (threshold ${clf.threshold}, tau_c ${clf.complaintThreshold})`
+  : clf.available
+    ? `[classifier] TF-IDF model ${clf.analyzer} (trained ${clf.trainedAt}, threshold ${clf.threshold})`
+      + (clf.fallback ? ` - FALLBACK, CLASSIFIER=${clf.requested} failed: ${clf.fallback}` : '')
+    : `[classifier] keyword rules only (${clf.error})`);
+
 if (config.demoSeed) {
   // DEMO_SEED wipes and reloads the database. Never allow it where real customers could be.
   if (config.sender === 'instagram' || config.auth) {
@@ -53,10 +63,6 @@ const backfill = await backfillIntents();
 if (backfill.messages) {
   console.log(`[classifier] labelled ${backfill.messages} older message(s) in ${backfill.conversations} conversation(s)`);
 }
-const clf = modelInfo();
-console.log(clf.available
-  ? `[classifier] model ${clf.analyzer} (trained ${clf.trainedAt}, threshold ${clf.threshold})`
-  : `[classifier] keyword rules only (${clf.error})`);
 
 startScheduler();
 // Privacy: hourly redaction of old resolved chats when RETENTION_DAYS > 0 (off by default).
